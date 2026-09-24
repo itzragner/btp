@@ -1,0 +1,149 @@
+/**
+ * Réhabillage léger de l'admin Payload pour reprendre l'identité visuelle du site GIC BTP
+ * (voir docs/specs/00-design-system.md — note : ce doc décrit encore l'ancienne charte
+ * terre/pétrole, la charte réelle actuelle est celle définie dans src/app/globals.css).
+ * Approche : surcharger les custom properties CSS que Payload expose déjà (--color-success-*,
+ * --style-radius-*) plutôt que réécrire ses composants — ça reste valide après chaque mise à
+ * jour de @payloadcms/ui. Le thème clair/sombre existe déjà nativement dans Payload (menu
+ * compte → Theme) ; ce fichier ne fait qu'en changer les couleurs.
+ *
+ * La rampe --color-success-* ci-dessous est dérivée de --brand-vert-fonce (#345030, la couleur
+ * principale de la Charte GIC 2026 — voir globals.css) en réutilisant les ratios de mélange
+ * exacts de la rampe bleue par défaut de Payload, pour un dégradé de contraste identique — seule
+ * la teinte change.
+ */
+
+:root {
+  /*
+   * Ces --brand-* n'existent que dans src/app/globals.css (feuille de style du site public),
+   * jamais chargée sur les routes /admin — on les redéfinit ici localement, sinon tout var()
+   * ci-dessous qui les référence se résout silencieusement en valeur invalide (transparent pour
+   * un background-color) : c'est ce qui rendait le menu latéral invisible en thème clair.
+   * Valeurs exactes de la Charte Graphique GIC 2026 (fournie par le client) :
+   *   Vert Construction Principal #345030 · Vert Survol/Sauge #719363 · Anthracite #3C3C3B
+   */
+  --brand-vert-fonce: #345030;
+  --brand-vert-clair: #719363;
+  --brand-anthracite: #3c3c3b;
+
+  --color-success-50: rgb(239, 241, 238);
+  --color-success-100: rgb(227, 231, 226);
+  --color-success-150: rgb(212, 218, 211);
+  --color-success-200: rgb(203, 210, 202);
+  --color-success-250: rgb(181, 191, 180);
+  --color-success-300: rgb(159, 172, 157);
+  --color-success-350: rgb(138, 154, 136);
+  --color-success-400: rgb(109, 129, 106);
+  --color-success-450: rgb(76, 101, 72);
+  --color-success-500: rgb(52, 80, 48);
+  --color-success-550: rgb(41, 63, 38);
+  --color-success-600: rgb(37, 57, 34);
+  --color-success-650: rgb(34, 52, 31);
+  --color-success-700: rgb(37, 56, 34);
+  --color-success-750: rgb(34, 52, 31);
+  --color-success-800: rgb(32, 49, 29);
+  --color-success-850: rgb(29, 45, 27);
+  --color-success-900: rgb(27, 41, 25);
+  --color-success-950: rgb(26, 41, 24);
+
+  /* Le site utilise des coins plus arrondis (cartes/boutons en rounded-lg/xl) que le défaut Payload. */
+  --style-radius-s: 4px;
+  --style-radius-m: 8px;
+  --style-radius-l: 12px;
+
+  /*
+   * Typographie Charte GIC 2026 : Montserrat pour les titres, Roboto pour le texte courant/UI.
+   * Payload n'expose qu'une seule variable de police (--font-body, utilisée à la fois par le
+   * corps de texte ET les balises %h1-%h6) — on la mappe donc sur Roboto ici, et on cible
+   * spécifiquement les vrais titres de page (.list-header__title, .doc-header__title) plus bas
+   * pour leur appliquer Montserrat.
+   *
+   * On référence directement les noms de police "Montserrat"/"Roboto" (au lieu des variables
+   * --font-admin-* posées par next/font sur un <div> dans (payload)/layout.tsx) : Payload
+   * applique font-family: var(--font-body) sur <html> lui-même, qui est un ANCÊTRE de ce <div> —
+   * une custom property ne descend que vers les descendants, donc --font-admin-* y est invisible.
+   * Résultat : tout le chaîne de police devenait invalide sur <html>, et le texte retombait sur
+   * la police par défaut brute du navigateur (Times New Roman). Les règles @font-face générées
+   * par next/font (elles) ne sont PAS limitées au DOM — une fois chargées dans la page, les noms
+   * "Montserrat"/"Roboto" sont utilisables n'importe où, d'où cette référence directe.
+   * Le <div> dans layout.tsx reste nécessaire : c'est lui qui déclenche le chargement des
+   * @font-face (Next les retirerait du bundle si .variable n'était jamais lu).
+   */
+  --font-body: 'Roboto', 'Roboto Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'Helvetica Neue', Arial, sans-serif;
+  --font-heading-admin: 'Montserrat', 'Montserrat Fallback', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Arial, sans-serif;
+}
+
+html {
+  font-family: var(--font-body);
+}
+
+.list-header__title,
+.doc-header__title {
+  font-family: var(--font-heading-admin);
+  font-weight: 700;
+}
+
+/* Monogramme GIC en haut à gauche (.step-nav__home, voir src/components/admin/Icon.tsx) :
+   version couleur sur fond clair, version blanche sur fond sombre. */
+.gic-admin-icon--negative {
+  display: none;
+}
+
+html[data-theme='dark'] .gic-admin-icon--positive {
+  display: none;
+}
+
+html[data-theme='dark'] .gic-admin-icon--negative {
+  display: inline-block;
+}
+
+/**
+ * Le menu latéral (.nav) de Payload est le seul grand aplat de chrome de l'admin — comme le
+ * header/tableau de bord ne le sont pas, on lui applique le même traitement que le footer du
+ * site (fond vert foncé --brand-vert-fonce + texte blanc), plutôt que de repeindre tout l'admin
+ * (les écrans d'édition denses en formulaires/tableaux restent neutres pour rester lisibles).
+ *
+ * Technique : Payload construit tout le chrome de .nav (liens, groupes, icônes, séparateurs,
+ * indicateur actif) à partir des custom properties --theme-elevation-* et --theme-text. On les
+ * redéfinit localement dans le scope de .nav — exactement comme Payload le fait déjà lui-même
+ * pour son thème sombre (html[data-theme='dark']) — donc tout hérite proprement sans avoir à
+ * cibler chaque classe une par une.
+ */
+.nav {
+  background-color: var(--brand-vert-fonce);
+  color: var(--theme-text);
+
+  --theme-text: #ffffff;
+  --theme-elevation-1000: #ffffff;
+  --theme-elevation-800: rgba(255, 255, 255, 0.92);
+  --theme-elevation-400: rgba(255, 255, 255, 0.65);
+  --theme-elevation-150: rgba(255, 255, 255, 0.18);
+  --theme-elevation-100: rgba(255, 255, 255, 0.12);
+  --theme-elevation-50: rgba(255, 255, 255, 0.08);
+  --theme-elevation-0: rgba(255, 255, 255, 0.05);
+}
+
+/* Couleur de survol des liens du menu = Vert Survol de la charte (#719363), au lieu du
+   soulignement seul par défaut de Payload. */
+.nav__link:hover,
+.nav a.nav__link:focus-visible {
+  color: var(--brand-vert-clair);
+}
+
+/**
+ * Le bouton pour rouvrir le menu une fois fermé (.template-default__nav-toggler, dans la
+ * gouttière à gauche, hors du scope de .nav donc pas concerné par le vert ci-dessus) est à 50 %
+ * d'opacité par défaut chez Payload — un bouton blanc sur fond blanc à moitié transparent devient
+ * quasiment invisible. On le rend pleinement visible et on lui ajoute un liseré de la couleur de
+ * marque pour qu'il reste reconnaissable une fois le menu refermé.
+ */
+.nav-toggler--is-open {
+  opacity: 1;
+}
+
+.template-default__nav-toggler .hamburger {
+  box-shadow: 0 0 0 1.5px var(--brand-vert-fonce);
+  color: var(--brand-vert-fonce);
+}
