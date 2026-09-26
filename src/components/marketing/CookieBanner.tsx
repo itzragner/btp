@@ -17,11 +17,15 @@ export default function CookieBanner() {
   const acceptAll = () => {
     localStorage.setItem('gic-cookie-consent', 'accepted')
     setShowBanner(false)
+    // Informe le widget de chat (fixed bottom, comme ce bandeau) qu'il peut reprendre sa position
+    // normale — voir ChatWidget.tsx.
+    window.dispatchEvent(new Event('gic-cookie-consent-changed'))
   }
 
   const rejectAll = () => {
     localStorage.setItem('gic-cookie-consent', 'rejected')
     setShowBanner(false)
+    window.dispatchEvent(new Event('gic-cookie-consent-changed'))
   }
 
   if (!showBanner) return null

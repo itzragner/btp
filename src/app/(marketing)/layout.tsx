@@ -7,8 +7,10 @@ import '../globals.css'
 import Header from '@/components/marketing/Header'
 import Footer from '@/components/marketing/Footer'
 import CookieBanner from '@/components/marketing/CookieBanner'
+import ChatWidget from '@/components/marketing/chatbot/ChatWidget'
 import { CartProvider } from '@/lib/cart/CartContext'
 import { getOrganization } from '@/lib/seo/organization'
+import { getChatbotContent } from '@/lib/chatbot/getChatbotContent'
 import { Toaster } from 'sonner'
 
 const montserratHeading = Montserrat({
@@ -40,7 +42,7 @@ export default async function MarketingLayout({
 }: {
   children: React.ReactNode
 }) {
-  const organization = await getOrganization()
+  const [organization, chatbotContent] = await Promise.all([getOrganization(), getChatbotContent()])
 
   return (
     <html
@@ -53,6 +55,7 @@ export default async function MarketingLayout({
           <main className="grow">{children}</main>
           <Footer />
           <CookieBanner />
+          <ChatWidget telephone={organization.telephone} email={organization.email} content={chatbotContent} />
           <Toaster position="top-right" richColors />
         </CartProvider>
       </body>

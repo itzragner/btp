@@ -8,7 +8,16 @@ import { quoteFormSchema, type QuoteFormData } from '@/lib/validation/devis'
 import { sendEmail } from '@/lib/email/resend'
 import { getGicNotificationEmailTemplate, getClientConfirmationEmailTemplate } from '@/lib/email/templates'
 
-export async function submitLeadAction(formData: QuoteFormData) {
+type LeadSource = 'website_form' | 'chatbot'
+
+/**
+ * Logique partagée par le formulaire /devis (submitLeadAction) et le chatbot
+ * (submitChatbotLeadAction) — honeypot, validation, création du lead, envoi des emails. Extraite
+ * ici pour que les deux points d'entrée passent par le même chemin de validation et par le même
+ * `context: { skipMarkAsRead: true }` obligatoire (voir src/collections/hooks/markAsRead.ts),
+ * tout en gardant `submitLeadAction` inchangée pour ne pas risquer de régression sur /devis.
+ */
+async function createLeadInternal(formData: QuoteFormData, source: LeadSource) {
   // 1. Honeypot check (anti-bot)
   if (formData.faxNumber && formData.faxNumber.trim() !== '') {
     console.log('Honeypot triggered, discarding submission silently.')
@@ -56,7 +65,7 @@ export async function submitLeadAction(formData: QuoteFormData) {
         email: data.email,
         phone: data.phone,
         gdprConsent: data.gdprConsent,
-        source: 'website_form',
+        source,
       },
       // Empêche le hook afterRead (markAsReadOnView) de marquer ce lead comme "lu" dès sa
       // création — voir le commentaire dans src/collections/hooks/markAsRead.ts.
@@ -75,6 +84,7 @@ export async function submitLeadAction(formData: QuoteFormData) {
       location: data.location,
       desiredDeadline: data.desiredDeadline,
       approximateSurface: data.approximateSurface,
+      sourceLabel: source === 'chatbot' ? 'du chatbot du site' : 'du formulaire du site web',
     })
 
     const adminEmail = process.env.EMAIL_TO_NOTIFICATION || 'leads@gic-consulting.fr'
@@ -104,4 +114,12 @@ export async function submitLeadAction(formData: QuoteFormData) {
       error: 'Une erreur technique est survenue lors de l\'enregistrement. Veuillez nous contacter par téléphone.',
     }
   }
+}
+
+export async function submitLeadAction(formData: QuoteFormData) {
+  return createLeadInternal(formData, 'website_form')
+}
+
+export async function submitChatbotLeadAction(formData: QuoteFormData) {
+  return createLeadInternal(formData, 'chatbot')
 }

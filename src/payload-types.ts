@@ -78,6 +78,7 @@ export interface Config {
     'job-offers': JobOffer;
     'company-requests': CompanyRequest;
     'job-applications': JobApplication;
+    'chatbot-messages': ChatbotMessage;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -96,6 +97,7 @@ export interface Config {
     'job-offers': JobOffersSelect<false> | JobOffersSelect<true>;
     'company-requests': CompanyRequestsSelect<false> | CompanyRequestsSelect<true>;
     'job-applications': JobApplicationsSelect<false> | JobApplicationsSelect<true>;
+    'chatbot-messages': ChatbotMessagesSelect<false> | ChatbotMessagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -107,9 +109,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'site-settings': SiteSetting;
+    'chatbot-content': ChatbotContent;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'chatbot-content': ChatbotContentSelect<false> | ChatbotContentSelect<true>;
   };
   locale: null;
   widgets: {
@@ -544,6 +548,23 @@ export interface JobApplication {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chatbot-messages".
+ */
+export interface ChatbotMessage {
+  id: number;
+  isRead?: boolean | null;
+  isFavorite?: boolean | null;
+  status: 'new' | 'answered';
+  /**
+   * Adresse à laquelle recontacter le visiteur.
+   */
+  email: string;
+  question: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -609,6 +630,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'job-applications';
         value: number | JobApplication;
+      } | null)
+    | ({
+        relationTo: 'chatbot-messages';
+        value: number | ChatbotMessage;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -968,6 +993,19 @@ export interface JobApplicationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chatbot-messages_select".
+ */
+export interface ChatbotMessagesSelect<T extends boolean = true> {
+  isRead?: T;
+  isFavorite?: T;
+  status?: T;
+  email?: T;
+  question?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1015,6 +1053,26 @@ export interface SiteSetting {
   legalName: string;
   brandName: string;
   /**
+   * Ex : SAS, SARL, EURL... Affiché dans les Mentions Légales.
+   */
+  legalForm: string;
+  foundingYear: number;
+  /**
+   * Obligatoire pour les Mentions Légales (article 6 LCEN).
+   */
+  siret: string;
+  /**
+   * Registre du Commerce et des Sociétés — obligatoire pour les Mentions Légales.
+   */
+  rcs: {
+    number: string;
+    city: string;
+  };
+  /**
+   * Ex : 10 000 €.
+   */
+  capitalSocial: string;
+  /**
    * Format international, ex: +33100000000 (utilisé pour les liens tel:).
    */
   telephone: string;
@@ -1024,6 +1082,21 @@ export interface SiteSetting {
     postalCode: string;
     city: string;
     country: string;
+  };
+  /**
+   * Affiché dans les Mentions Légales (article 6 LCEN : identité de l'hébergeur).
+   */
+  hosting: {
+    providerName: string;
+    /**
+     * Adresse complète du siège de l'hébergeur, ex : 61 Lordou Vironos Street, 6023 Larnaca, Chypre.
+     */
+    providerAddress: string;
+    providerPhone: string;
+    /**
+     * Information technique complémentaire, non exigée par la loi.
+     */
+    deploymentTool?: string | null;
   };
   /**
    * Ajoutez, retirez ou réordonnez les réseaux sociaux affichés dans le pied de page.
@@ -1060,11 +1133,47 @@ export interface SiteSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chatbot-content".
+ */
+export interface ChatbotContent {
+  id: number;
+  /**
+   * Affichées dans le chat comme boutons de question, dans l'ordre ci-dessous. Ajoutez, retirez ou réordonnez librement.
+   */
+  faqEntries?:
+    | {
+        /**
+         * Texte du bouton, ex: "Sous combien de temps ai-je une réponse ?"
+         */
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  services: {
+    renovationText: string;
+    vrdText: string;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   legalName?: T;
   brandName?: T;
+  legalForm?: T;
+  foundingYear?: T;
+  siret?: T;
+  rcs?:
+    | T
+    | {
+        number?: T;
+        city?: T;
+      };
+  capitalSocial?: T;
   telephone?: T;
   email?: T;
   address?:
@@ -1074,6 +1183,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         postalCode?: T;
         city?: T;
         country?: T;
+      };
+  hosting?:
+    | T
+    | {
+        providerName?: T;
+        providerAddress?: T;
+        providerPhone?: T;
+        deploymentTool?: T;
       };
   socialLinks?:
     | T
@@ -1089,6 +1206,28 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         schedule?: T;
         note?: T;
         id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chatbot-content_select".
+ */
+export interface ChatbotContentSelect<T extends boolean = true> {
+  faqEntries?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  services?:
+    | T
+    | {
+        renovationText?: T;
+        vrdText?: T;
       };
   updatedAt?: T;
   createdAt?: T;

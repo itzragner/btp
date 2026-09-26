@@ -8,17 +8,20 @@ interface GicNotificationParams {
   location: string
   desiredDeadline: string
   approximateSurface?: number | null
+  /** Ex: "du formulaire du site web" (défaut) ou "du chatbot du site". */
+  sourceLabel?: string
 }
 
 export function getGicNotificationEmailTemplate(params: GicNotificationParams): string {
   const surfaceText = params.approximateSurface ? `${params.approximateSurface} m²` : 'Non spécifiée'
   const poleLabel = params.projectType === 'renovation' ? 'Rénovation d\'intérieur' : 'VRD & Aménagements Extérieurs'
-  
+  const sourceLabel = params.sourceLabel || 'du formulaire du site web'
+
   return `
     <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
       <h2 style="color: #ea580c; border-bottom: 2px solid #ea580c; padding-bottom: 10px;">Nouvelle demande de devis</h2>
       <p>Bonjour l'équipe GIC,</p>
-      <p>Un nouveau lead vient d'être soumis via le formulaire du site web.</p>
+      <p>Un nouveau lead vient d'être soumis via ${sourceLabel}.</p>
       
       <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
         <tr style="background: #f9fafb;">
@@ -397,6 +400,59 @@ export function getJobApplicationConfirmationTemplate(params: { fullName: string
       <p>Merci pour votre intérêt pour GIC. Nous avons bien reçu votre candidature.</p>
 
       <p>Notre équipe RH analysera votre profil et prendra contact avec vous rapidement si votre candidature correspond à un besoin actuel ou futur.</p>
+
+      <p>Nous vous remercions pour votre confiance.</p>
+
+      <br />
+      <p style="margin: 0; font-weight: bold;">L'équipe GIC</p>
+      <p style="margin: 0; font-size: 0.9em; color: #666;">Gestion Immobilière Consulting</p>
+      <p style="margin: 0; font-size: 0.9em; color: #666;"><a href="mailto:contact@gic-consulting.fr" style="color: #ea580c;">contact@gic-consulting.fr</a></p>
+    </div>
+  `
+}
+
+export function getChatbotMessageNotificationTemplate(params: { question: string; email: string }): string {
+  return `
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
+      <h2 style="color: #ea580c; border-bottom: 2px solid #ea580c; padding-bottom: 10px;">Nouvelle question via le chatbot</h2>
+      <p>Bonjour l'équipe GIC,</p>
+      <p>Un visiteur a posé une question via le chatbot du site, sans trouver de réponse dans la FAQ.</p>
+
+      <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+        <tr style="background: #f9fafb;">
+          <th style="text-align: left; padding: 8px; border-bottom: 1px solid #eee;">Champ</th>
+          <th style="text-align: left; padding: 8px; border-bottom: 1px solid #eee;">Valeur</th>
+        </tr>
+        <tr>
+          <td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">Email</td>
+          <td style="padding: 8px; border-bottom: 1px solid #eee;"><a href="mailto:${params.email}">${params.email}</a></td>
+        </tr>
+      </table>
+
+      <div style="margin-top: 20px; background: #f3f4f6; padding: 15px; border-radius: 6px;">
+        <strong style="display: block; margin-bottom: 5px;">Question :</strong>
+        <p style="margin: 0; white-space: pre-wrap;">${params.question}</p>
+      </div>
+
+      <p style="margin-top: 30px; font-size: 0.9em; color: #666; border-top: 1px solid #eee; padding-top: 15px;">
+        Merci de répondre directement par email à ${params.email}. Ce message a été généré automatiquement par le site web de GIC.
+      </p>
+    </div>
+  `
+}
+
+export function getChatbotMessageConfirmationTemplate(): string {
+  return `
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <h2 style="color: #ea580c; margin: 0;">GESTION IMMOBILIÈRE CONSULTING</h2>
+        <p style="color: #666; font-size: 0.9em; margin: 5px 0 0 0;">Votre partenaire BTP & Aménagements depuis 2019</p>
+      </div>
+
+      <p>Bonjour,</p>
+      <p>Nous avons bien reçu votre question via l'assistant de notre site web.</p>
+
+      <p>Notre équipe vous répondra directement par email sous <strong>48h ouvrées</strong>.</p>
 
       <p>Nous vous remercions pour votre confiance.</p>
 

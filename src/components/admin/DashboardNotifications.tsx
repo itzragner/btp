@@ -16,10 +16,11 @@ interface InboxSummary {
 export async function DashboardNotifications() {
   const payload = await getPayload({ config: configPromise })
 
-  const inboxes: Array<{ slug: 'leads' | 'company-requests' | 'job-applications'; label: string }> = [
+  const inboxes: Array<{ slug: 'leads' | 'company-requests' | 'job-applications' | 'chatbot-messages'; label: string }> = [
     { slug: 'leads', label: 'demande(s) de devis' },
     { slug: 'company-requests', label: 'demande(s) de renfort' },
     { slug: 'job-applications', label: 'candidature(s)' },
+    { slug: 'chatbot-messages', label: 'question(s) via chatbot' },
   ]
 
   const summaries: InboxSummary[] = await Promise.all(

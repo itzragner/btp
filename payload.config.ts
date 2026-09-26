@@ -16,7 +16,9 @@ import { Orders } from './src/collections/Orders'
 import { JobOffers } from './src/collections/JobOffers'
 import { CompanyRequests } from './src/collections/CompanyRequests'
 import { JobApplications } from './src/collections/JobApplications'
+import { ChatbotMessages } from './src/collections/ChatbotMessages'
 import { SiteSettings } from './src/globals/SiteSettings'
+import { ChatbotContent } from './src/globals/ChatbotContent'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -37,7 +39,10 @@ export default buildConfig({
       },
       beforeDashboard: ['/src/components/admin/DashboardNotifications#DashboardNotifications'],
       actions: ['/src/components/admin/NotificationBell#NotificationBell'],
-      afterNavLinks: ['/src/components/admin/FavoritesNavLink#FavoritesNavLink'],
+      afterNavLinks: [
+        '/src/components/admin/FavoritesNavLink#FavoritesNavLink',
+        '/src/components/admin/SidebarLogo#SidebarLogo',
+      ],
       views: {
         favorites: {
           Component: '/src/components/admin/FavoritesView#FavoritesView',
@@ -46,8 +51,8 @@ export default buildConfig({
       },
     },
   },
-  collections: [Users, Media, Realisations, Partners, Pages, Leads, Products, Orders, JobOffers, CompanyRequests, JobApplications],
-  globals: [SiteSettings],
+  collections: [Users, Media, Realisations, Partners, Pages, Leads, Products, Orders, JobOffers, CompanyRequests, JobApplications, ChatbotMessages],
+  globals: [SiteSettings, ChatbotContent],
   editor: lexicalEditor({}),
   secret: process.env.PAYLOAD_SECRET || 'developement_only_secret_key',
   // Cast nécessaire : les types de sharp exposent plusieurs surcharges plus larges que le

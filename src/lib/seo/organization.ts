@@ -28,14 +28,25 @@ export interface SocialLink {
 const FALLBACK: {
   legalName: string
   brandName: string
+  legalForm: string
+  foundingYear: number
+  siret: string
+  rcs: { number: string; city: string }
+  capitalSocial: string
   telephone: string
   email: string
   address: { streetAddress: string; addressLocality: string; postalCode: string; addressCountry: string }
+  hosting: { providerName: string; providerAddress: string; providerPhone: string; deploymentTool: string }
   socialLinks: SocialLink[]
   openingHoursRows: OpeningHoursRow[]
 } = {
   legalName: 'Gestion Immobilière Consulting (GIC)',
   brandName: 'GIC BTP',
+  legalForm: 'SAS (Société par Actions Simplifiée)',
+  foundingYear: 2019,
+  siret: '000 000 000 00000 {{À VALIDER CLIENT}}',
+  rcs: { number: '{{À VALIDER CLIENT}}', city: 'Paris {{À VALIDER CLIENT}}' },
+  capitalSocial: '{{À VALIDER CLIENT}} €',
   telephone: '+33100000000',
   email: 'contact@gic-consulting.fr',
   address: {
@@ -43,6 +54,12 @@ const FALLBACK: {
     addressLocality: 'Paris',
     postalCode: '75000 {{À VALIDER CLIENT}}',
     addressCountry: 'FR',
+  },
+  hosting: {
+    providerName: 'Hostinger International Ltd.',
+    providerAddress: '{{À VALIDER CLIENT}}',
+    providerPhone: '{{À VALIDER CLIENT}}',
+    deploymentTool: 'Coolify (Open Source)',
   },
   socialLinks: [
     { platform: 'instagram', url: 'https://www.instagram.com/gic_btp/' },
@@ -69,16 +86,21 @@ const OPENING_HOURS = {
 export interface Organization {
   legalName: string
   brandName: string
+  legalForm: string
   url: string
   telephone: string
   email: string
   foundingYear: number
+  siret: string
+  rcs: { number: string; city: string }
+  capitalSocial: string
   address: {
     streetAddress: string
     addressLocality: string
     postalCode: string
     addressCountry: string
   }
+  hosting: { providerName: string; providerAddress: string; providerPhone: string; deploymentTool: string }
   openingHours: typeof OPENING_HOURS
   openingHoursRows: OpeningHoursRow[]
   socialLinks: SocialLink[]
@@ -94,9 +116,15 @@ export const getOrganization = cache(async (): Promise<Organization> => {
   let settings: Partial<{
     legalName: string
     brandName: string
+    legalForm: string
+    foundingYear: number
+    siret: string
+    rcs: { number: string; city: string }
+    capitalSocial: string
     telephone: string
     email: string
     address: { street: string; postalCode: string; city: string; country: string }
+    hosting: { providerName: string; providerAddress: string; providerPhone: string; deploymentTool?: string | null }
     socialLinks: Array<{ platform: SocialPlatform; url: string }> | null
     openingHours: Array<{ label: string; schedule: string; note?: string | null }> | null
   }> = {}
@@ -111,15 +139,28 @@ export const getOrganization = cache(async (): Promise<Organization> => {
   return {
     legalName: settings.legalName || FALLBACK.legalName,
     brandName: settings.brandName || FALLBACK.brandName,
+    legalForm: settings.legalForm || FALLBACK.legalForm,
     url: SITE_URL,
     telephone: settings.telephone || FALLBACK.telephone,
     email: settings.email || FALLBACK.email,
-    foundingYear: 2019,
+    foundingYear: settings.foundingYear || FALLBACK.foundingYear,
+    siret: settings.siret || FALLBACK.siret,
+    rcs: {
+      number: settings.rcs?.number || FALLBACK.rcs.number,
+      city: settings.rcs?.city || FALLBACK.rcs.city,
+    },
+    capitalSocial: settings.capitalSocial || FALLBACK.capitalSocial,
     address: {
       streetAddress: settings.address?.street || FALLBACK.address.streetAddress,
       addressLocality: settings.address?.city || FALLBACK.address.addressLocality,
       postalCode: settings.address?.postalCode || FALLBACK.address.postalCode,
       addressCountry: settings.address?.country || FALLBACK.address.addressCountry,
+    },
+    hosting: {
+      providerName: settings.hosting?.providerName || FALLBACK.hosting.providerName,
+      providerAddress: settings.hosting?.providerAddress || FALLBACK.hosting.providerAddress,
+      providerPhone: settings.hosting?.providerPhone || FALLBACK.hosting.providerPhone,
+      deploymentTool: settings.hosting?.deploymentTool || FALLBACK.hosting.deploymentTool,
     },
     openingHours: OPENING_HOURS,
     openingHoursRows:

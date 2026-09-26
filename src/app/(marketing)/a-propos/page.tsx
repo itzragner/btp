@@ -192,7 +192,7 @@ export default function AProposPage() {
       </section>
 
       {/* Contact CTA */}
-      <section className="py-16 bg-[#345030] text-white text-center">
+      <section className="py-16 bg-[#3C3C3B] text-white text-center border-t border-[#345030]/40 mb-10 sm:mb-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 flex flex-col items-center">
           <h2 className="text-2xl sm:text-3xl font-extrabold">Travaillons ensemble sur votre projet</h2>
           <p className="mt-3 text-white/90 max-w-md text-sm sm:text-base">

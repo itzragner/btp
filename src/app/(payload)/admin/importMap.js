@@ -27,6 +27,7 @@ import { Icon as Icon_b04c0db8d89d68ff5dd20d513b3034b9 } from '../../../../src/c
 import { Logo as Logo_4522c7900ab0b0df414ce3e1574aaee4 } from '../../../../src/components/admin/Logo'
 import { NotificationBell as NotificationBell_ae227a5fb0df18e0bef59630b661d3fd } from '../../../../src/components/admin/NotificationBell'
 import { FavoritesNavLink as FavoritesNavLink_65ff6cd8d910ffbf079475956be19e02 } from '../../../../src/components/admin/FavoritesNavLink'
+import { SidebarLogo as SidebarLogo_d6f16b834e17edfd5fef4ff87edc96ac } from '../../../../src/components/admin/SidebarLogo'
 import { DashboardNotifications as DashboardNotifications_dbcc9226b6cd38ffee32af3dd83c512a } from '../../../../src/components/admin/DashboardNotifications'
 import { FavoritesView as FavoritesView_06a90b2fbc02a9b0c9b320d377eee9b3 } from '../../../../src/components/admin/FavoritesView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -62,6 +63,7 @@ export const importMap = {
   "/src/components/admin/Logo#Logo": Logo_4522c7900ab0b0df414ce3e1574aaee4,
   "/src/components/admin/NotificationBell#NotificationBell": NotificationBell_ae227a5fb0df18e0bef59630b661d3fd,
   "/src/components/admin/FavoritesNavLink#FavoritesNavLink": FavoritesNavLink_65ff6cd8d910ffbf079475956be19e02,
+  "/src/components/admin/SidebarLogo#SidebarLogo": SidebarLogo_d6f16b834e17edfd5fef4ff87edc96ac,
   "/src/components/admin/DashboardNotifications#DashboardNotifications": DashboardNotifications_dbcc9226b6cd38ffee32af3dd83c512a,
   "/src/components/admin/FavoritesView#FavoritesView": FavoritesView_06a90b2fbc02a9b0c9b320d377eee9b3,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

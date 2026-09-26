@@ -1,6 +1,6 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
-import type { Lead, CompanyRequest, JobApplication } from '@/payload-types'
+import type { Lead, CompanyRequest, JobApplication, ChatbotMessage } from '@/payload-types'
 
 function Section({
   title,
@@ -58,7 +58,7 @@ function Section({
 export async function FavoritesView() {
   const payload = await getPayload({ config: configPromise })
 
-  const [leadsRes, companyRes, applicationsRes] = await Promise.all([
+  const [leadsRes, companyRes, applicationsRes, messagesRes] = await Promise.all([
     payload.find({
       collection: 'leads',
       where: { isFavorite: { equals: true } },
@@ -77,11 +77,18 @@ export async function FavoritesView() {
       sort: '-createdAt',
       limit: 100,
     }),
+    payload.find({
+      collection: 'chatbot-messages',
+      where: { isFavorite: { equals: true } },
+      sort: '-createdAt',
+      limit: 100,
+    }),
   ])
 
   const leads = leadsRes.docs as Lead[]
   const companyRequests = companyRes.docs as CompanyRequest[]
   const jobApplications = applicationsRes.docs as JobApplication[]
+  const chatbotMessages = messagesRes.docs as ChatbotMessage[]
 
   return (
     <div style={{ padding: '40px 32px', maxWidth: '900px' }}>
@@ -114,6 +121,16 @@ export async function FavoritesView() {
           href: `/admin/collections/job-applications/${doc.id}`,
           label: doc.fullName,
           subtitle: doc.experienceYears,
+        }))}
+      />
+
+      <Section
+        title="Questions via chatbot"
+        emptyLabel="Aucune question via chatbot en favori."
+        rows={chatbotMessages.map((doc) => ({
+          href: `/admin/collections/chatbot-messages/${doc.id}`,
+          label: doc.email,
+          subtitle: doc.question.length > 60 ? `${doc.question.slice(0, 60)}…` : doc.question,
         }))}
       />
     </div>

@@ -693,7 +693,7 @@ export default function RecrutementClient({ jobOffers }: { jobOffers: JobOffer[]
       </section>
 
       {/* CTA Bottom Section */}
-      <section className="bg-[#3C3C3B] text-white py-12 border-t border-[#345030]/40">
+      <section className="bg-[#3C3C3B] text-white py-12 border-t border-[#345030]/40 mb-10 sm:mb-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center space-y-4">
           <h3 className="text-2xl font-bold">Une question directe concernant le recrutement ou nos prestations ?</h3>
           <p className="text-slate-300 text-sm max-w-xl mx-auto">
