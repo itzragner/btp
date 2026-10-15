@@ -38,7 +38,10 @@ export default buildConfig({
         Icon: '/src/components/admin/Icon#Icon',
       },
       beforeDashboard: ['/src/components/admin/DashboardNotifications#DashboardNotifications'],
-      actions: ['/src/components/admin/NotificationBell#NotificationBell'],
+      actions: [
+        '/src/components/admin/DashboardButton#DashboardButton',
+        '/src/components/admin/NotificationBell#NotificationBell',
+      ],
       afterNavLinks: [
         '/src/components/admin/FavoritesNavLink#FavoritesNavLink',
         '/src/components/admin/SidebarLogo#SidebarLogo',
