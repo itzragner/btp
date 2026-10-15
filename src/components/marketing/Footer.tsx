@@ -21,7 +21,6 @@ export default async function Footer() {
     { name: 'Boutique Matériaux', href: '/boutique' },
     { name: 'Demande de Devis', href: '/devis' },
     { name: 'À Propos', href: '/a-propos' },
-    { name: 'Contact', href: '/contact' },
   ]
 
   return (
