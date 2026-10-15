@@ -55,7 +55,12 @@ export default async function MarketingLayout({
           <main className="grow overflow-x-clip">{children}</main>
           <Footer />
           <CookieBanner />
-          <ChatWidget telephone={organization.telephone} email={organization.email} content={chatbotContent} />
+          <ChatWidget
+            telephone={organization.telephone}
+            email={organization.email}
+            openingHours={organization.openingHoursRows}
+            content={chatbotContent}
+          />
           <Toaster position="top-right" richColors />
         </CartProvider>
       </body>
