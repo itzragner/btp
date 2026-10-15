@@ -38,7 +38,7 @@ export default async function OrderConfirmationPage({ params }: PageProps) {
   }
 
   return (
-    <div className="py-16 md:py-24 bg-background">
+    <div className="pt-28 md:pt-36 pb-16 md:pb-24 bg-background min-h-[calc(100vh-16rem)]">
       <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8 text-center">
         <div className="bg-primary/10 p-4 rounded-full mb-6 inline-flex">
           <CheckCircle2 className="h-16 w-16 text-primary" />

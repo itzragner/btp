@@ -50,9 +50,9 @@ const FALLBACK: {
   telephone: '+33100000000',
   email: 'contact@gic-consulting.fr',
   address: {
-    streetAddress: "123 Rue de l'Entreprise {{À VALIDER CLIENT}}",
+    streetAddress: "Paris & Île-de-France",
     addressLocality: 'Paris',
-    postalCode: '75000 {{À VALIDER CLIENT}}',
+    postalCode: '75000',
     addressCountry: 'FR',
   },
   hosting: {

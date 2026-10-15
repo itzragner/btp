@@ -1,17 +1,23 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import RealisationsClient from '@/components/marketing/RealisationsClient'
+import PageHero from '@/components/marketing/PageHero'
+import CtaBand from '@/components/marketing/CtaBand'
 import Breadcrumbs from '@/components/seo/Breadcrumbs'
+import { VISUALS } from '@/lib/visuals'
+import { getOrganization } from '@/lib/seo/organization'
+import { ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: 'Nos Réalisations et Chantiers Récents | GIC',
-  description: 'Découvrez nos chantiers de rénovation intérieure et de VRD / aménagements extérieurs réalisés en Île-de-France depuis 2019.',
+  title: 'Nos Réalisations & Chantiers BTP | GIC Constructions',
+  description: 'Découvrez nos projets de rénovation intérieure et nos chantiers de VRD et d’aménagement extérieur réalisés en Île-de-France depuis 2019.',
 }
 
 export default async function RealisationsPage() {
+  const organization = await getOrganization()
   let realisations: any[] = []
 
   try {
@@ -29,69 +35,84 @@ export default async function RealisationsPage() {
   const fallbackRealisations = [
     {
       id: 'fallback-1',
-      title: 'Rénovation complète appartement Haussmannien',
+      title: 'Rénovation complète appartement Haussmannien & moulures',
       slug: 'renovation-appartement-haussmannien',
       pole: 'renovation',
-      summary: 'Remise à neuf complète d\'un appartement de 90m² avec conservation des moulures et optimisation énergétique.',
+      summary: 'Remise à neuf complète d\'un appartement de 90m² avec conservation des moulures et isolation thermique.',
       location: 'Paris 8e',
       year: 2024,
       client: 'Particulier',
-      imageUrl: '/images/placeholders/renovation_haussmannien.png',
+      imageUrl: VISUALS.renovation.intro.src,
     },
     {
       id: 'fallback-2',
-      title: 'Aménagement de cour extérieure & pavage',
+      title: 'Aménagement de cour extérieure & pavage granit',
       slug: 'amenagement-cour-exterieure-pavage',
       pole: 'vrd',
       summary: 'Création d\'une allée carrossable en béton désactivé et pose de pavés rustiques pour une entrée de villa.',
       location: 'Meudon (92)',
       year: 2023,
       client: 'Particulier',
-      imageUrl: '/images/placeholders/vrd_pavage_cour.png',
+      imageUrl: VISUALS.vrd.intro.src,
     },
     {
       id: 'fallback-3',
-      title: 'Rénovation de bureaux d\'entreprise',
+      title: 'Rénovation complète de bureaux d\'entreprise',
       slug: 'renovation-bureaux-entreprise',
       pole: 'renovation',
       summary: 'Cloisonnement acoustique, peinture aux normes RSE et pose de sols souples pour un espace coworking.',
       location: 'Boulogne-Billancourt (92)',
       year: 2024,
       client: 'Professionnel',
-      imageUrl: '/images/placeholders/renovation_bureaux.png',
+      imageUrl: VISUALS.renovation.hero.src,
     },
     {
       id: 'fallback-4',
-      title: 'Terrassement de piscine & aménagement paysager',
+      title: 'Terrassement & aménagement de parvis minéral',
       slug: 'terrassement-piscine-amenagement-paysager',
       pole: 'vrd',
-      summary: 'Creusement du bassin, raccordement technique aux réseaux, et création d\'un entourage de terrasse en lames composite.',
-      location: 'Versailles (78)',
+      summary: 'Décaissement, raccordement technique aux réseaux pluviaux et pose de dalles grand format.',
+      location: 'Nanterre (92)',
       year: 2023,
-      client: 'Particulier',
-      imageUrl: '/images/placeholders/vrd_pavage_cour.png',
+      client: 'Collectivité',
+      imageUrl: VISUALS.hero[2].src,
     },
   ]
 
   return (
-    <div className="py-16 md:py-24 bg-background">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Breadcrumbs items={[{ label: 'Réalisations' }]} />
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-sm font-bold uppercase tracking-wider text-primary">Portfolio</span>
-          <h1 className="text-4xl sm:text-5xl font-black text-secondary mt-2 mb-6">
-            Nos Réalisations
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            Explorez nos réalisations récentes de second œuvre d'intérieur et d'aménagement de terrain extérieur. Nous apportons la même exigence de qualité à chaque chantier.
-          </p>
-        </div>
+    <div className="flex flex-col w-full bg-white text-[#3C3C3B]">
+      {/* 1. Page Hero */}
+      <PageHero
+        eyebrow="Portfolio & Projets BTP"
+        title="Nos Réalisations"
+        highlight="L’Excellence sur le Terrain"
+        description="Découvrez nos projets majeurs menés en rénovation intérieure, voirie et aménagement extérieur dans toute l’Île-de-France."
+        image={VISUALS.realisations.hero.src}
+        imageAlt={VISUALS.realisations.hero.alt}
+        breadcrumbs={<Breadcrumbs items={[{ label: 'Réalisations' }]} />}
+        actions={
+          <a
+            href="#galerie"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#719363] px-7 py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#345030]"
+          >
+            Explorer les chantiers récents
+            <ArrowRight className="h-4 w-4" />
+          </a>
+        }
+      />
 
-        <RealisationsClient
-          initialRealisations={realisations as any}
-          fallbackRealisations={fallbackRealisations as any}
-        />
-      </div>
+      {/* 2. Portfolio Grid Filter */}
+      <section id="galerie" className="scroll-mt-24 py-16 sm:py-24 bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RealisationsClient
+            initialRealisations={realisations as any}
+            fallbackRealisations={fallbackRealisations as any}
+          />
+        </div>
+      </section>
+
+      {/* 3. CTA Band */}
+      <CtaBand telephone={organization.telephone} />
     </div>
   )
 }

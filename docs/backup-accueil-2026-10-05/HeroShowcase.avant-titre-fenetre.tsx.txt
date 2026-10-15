@@ -1,0 +1,249 @@
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { ArrowRight, ArrowDown } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+/**
+ * Visuels du hero — un par domaine d'expertise.
+ * Photos libres de droits (Licence Unsplash, usage commercial autorisé).
+ * Pour remplacer par des photos de chantiers GIC : déposer les fichiers dans
+ * /public/images/hero/ et remplacer `src` par '/images/hero/xxx.jpg'.
+ */
+const SLIDES = [
+  {
+    key: 'construction',
+    label: 'Construction',
+    title: 'Bâtiments contemporains',
+    caption: 'Structures béton, façades précises et finitions haut de gamme.',
+    src: 'https://images.unsplash.com/photo-1614595737683-1740e41bfaac?w=2400&auto=format&fit=crop',
+    alt: 'Bâtiment contemporain en béton blanc aux lignes épurées',
+    position: 'center 40%',
+  },
+  {
+    key: 'renovation',
+    label: 'Rénovation',
+    title: 'Intérieurs repensés',
+    caption: 'Rénovation complète de logements et de bureaux, du gros œuvre aux finitions.',
+    src: '/images/renovation-interieure.jpg',
+    alt: 'Intérieur rénové contemporain avec escalier bois et espace ouvert lumineux',
+    position: 'center 50%',
+  },
+  {
+    key: 'amenagement',
+    label: 'Aménagement',
+    title: 'Espaces de vie',
+    caption: 'Aménagements extérieurs contemporains, voiries et parvis intégrés.',
+    src: '/images/amenagement-exterieur-vrd.jpg',
+    alt: 'Aménagement extérieur contemporain avec rampe pavée et murets en béton architectonique',
+    position: 'center 50%',
+  },
+  {
+    key: 'travaux-publics',
+    label: 'Travaux publics',
+    title: 'Routes & infrastructures',
+    caption: 'Voiries, réseaux et ouvrages qui structurent le territoire.',
+    src: 'https://images.unsplash.com/photo-1465447142348-e9952c393450?w=2400&auto=format&fit=crop',
+    alt: 'Vue aérienne d’un échangeur routier moderne',
+    position: 'center 50%',
+  },
+  {
+    key: 'vrd',
+    label: 'VRD & terrassement',
+    title: 'Maîtrise du terrain',
+    caption: 'Terrassement, voirie et réseaux divers exécutés avec précision.',
+    src: '/images/amenagement-exterieur-vrd.jpg',
+    alt: 'Aménagement extérieur avec pavage soigné et mur de soutènement',
+    position: 'center 50%',
+  },
+] as const
+
+const SLIDE_DURATION_MS = 6500
+
+export default function HeroShowcase() {
+  const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReducedMotion(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+
+  const next = useCallback(() => setActive((i) => (i + 1) % SLIDES.length), [])
+
+  // Avance automatique (désactivée si l'utilisateur préfère réduire les animations)
+  useEffect(() => {
+    if (paused || reducedMotion) return
+    const t = window.setTimeout(next, SLIDE_DURATION_MS)
+    return () => window.clearTimeout(t)
+  }, [active, paused, reducedMotion, next])
+
+  const current = SLIDES[active]
+
+  return (
+    <section
+      aria-roledescription="carrousel"
+      aria-label="Domaines d’expertise GIC"
+      className="relative isolate overflow-hidden bg-[#1c2419] text-white min-h-[680px] h-[100svh] max-h-[1000px] flex flex-col justify-between pt-24 sm:pt-28 md:pt-32"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {/* Couches d'images en fondu enchaîné + effet Ken Burns */}
+      <div className="absolute inset-0 -z-20">
+        {SLIDES.map((slide, i) => (
+          <div
+            key={slide.key}
+            aria-hidden={i !== active}
+            className={cn(
+              'absolute inset-0 transition-opacity duration-[1400ms] ease-[cubic-bezier(.4,0,.2,1)]',
+              i === active ? 'opacity-100' : 'opacity-0'
+            )}
+          >
+            <div className="absolute inset-0 gic-kenburns">
+              <Image
+                src={slide.src}
+                alt={slide.alt}
+                fill
+                priority={i === 0}
+                sizes="100vw"
+                className="object-cover select-none"
+                style={{ objectPosition: slide.position }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Voiles : lisibilité du texte + ambiance aux couleurs de la charte */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#141b12]/95 via-[#1c2419]/75 to-[#1c2419]/10" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#141b12] via-transparent to-[#141b12]/40" />
+      {/* Trame "plan technique" discrète */}
+      <div className="absolute inset-0 -z-10 gic-blueprint opacity-[0.07] pointer-events-none" />
+
+      <div className="relative mx-auto flex h-full max-w-7xl flex-col px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-1 items-center">
+          <div className="grid w-full items-end gap-10 lg:grid-cols-[1fr_auto]">
+            {/* Texte principal */}
+            <div className="max-w-3xl">
+              <p className="gic-rise inline-flex items-center gap-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.28em] text-white/80">
+                <span className="h-px w-10 bg-[#719363]" />
+                Bâtiment · Travaux publics
+                <span className="hidden sm:inline">· Île-de-France</span>
+              </p>
+
+              <h1 className="mt-6 font-heading font-black uppercase leading-[0.95] tracking-tight text-[2.6rem] sm:text-6xl lg:text-7xl xl:text-[5.25rem]">
+                <span className="gic-rise block [animation-delay:120ms]">Construire,</span>
+                <span className="gic-rise block [animation-delay:240ms]">rénover</span>
+                <span className="gic-rise block [animation-delay:360ms]">& aménager</span>
+                <span className="gic-rise mt-3 block text-[0.42em] font-bold normal-case tracking-normal text-[#9cbf8c] [animation-delay:520ms]">
+                  les espaces de demain.
+                </span>
+              </h1>
+
+              <p className="gic-rise mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-white/80 [animation-delay:640ms]">
+                De l&apos;étude à la livraison, GIC conduit des projets complets et exigeants
+                pour les particuliers, les entreprises et les collectivités.
+              </p>
+
+              <div className="gic-rise mt-9 flex flex-col gap-3 sm:flex-row sm:gap-4 [animation-delay:760ms]">
+                <Link
+                  href="/devis"
+                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-[#719363] px-8 py-4 text-base font-bold text-white shadow-lg shadow-black/30 transition-all hover:bg-[#345030] hover:scale-[1.02] active:scale-[0.98]"
+                >
+                  Estimer mon projet
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+                <Link
+                  href="/realisations"
+                  className="inline-flex items-center justify-center rounded-xl border border-white/40 bg-white/5 px-8 py-4 text-base font-semibold text-white backdrop-blur-sm transition-all hover:border-white hover:bg-white/15"
+                >
+                  Découvrir nos réalisations
+                </Link>
+              </div>
+            </div>
+
+            {/* Légende du visuel en cours (desktop) */}
+            <div
+              key={current.key}
+              className="gic-rise hidden lg:block w-72 rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-md"
+              aria-live="polite"
+            >
+              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#9cbf8c]">
+                {String(active + 1).padStart(2, '0')} — {current.label}
+              </p>
+              <p className="mt-2 text-xl font-bold leading-snug">{current.title}</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/75">{current.caption}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Navigation par domaine avec barre de progression */}
+        <div className="gic-rise pb-8 sm:pb-10 [animation-delay:900ms]">
+          <div className="grid grid-cols-5 gap-2 sm:gap-4">
+            {SLIDES.map((slide, i) => (
+              <button
+                key={slide.key}
+                type="button"
+                onClick={() => setActive(i)}
+                aria-label={`Afficher : ${slide.label}`}
+                aria-current={i === active}
+                className="group text-left focus-visible:outline-none"
+              >
+                <span className="relative block h-[3px] overflow-hidden rounded-full bg-white/20">
+                  <span
+                    key={i === active ? `on-${active}` : 'off'}
+                    className={cn(
+                      'absolute inset-y-0 left-0 w-full origin-left rounded-full bg-[#9cbf8c]',
+                      i === active
+                        ? reducedMotion
+                          ? 'scale-x-100'
+                          : 'gic-progress'
+                        : i < active
+                          ? 'scale-x-100 bg-white/50'
+                          : 'scale-x-0'
+                    )}
+                    style={
+                      i === active && !reducedMotion
+                        ? {
+                            animationDuration: `${SLIDE_DURATION_MS}ms`,
+                            animationPlayState: paused ? 'paused' : 'running',
+                          }
+                        : undefined
+                    }
+                  />
+                </span>
+                <span
+                  className={cn(
+                    'mt-3 hidden sm:flex items-baseline gap-2 text-xs font-semibold uppercase tracking-[0.15em] transition-colors',
+                    i === active ? 'text-white' : 'text-white/50 group-hover:text-white/80'
+                  )}
+                >
+                  <span className="text-[#9cbf8c]">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="truncate">{slide.label}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.15em] text-white sm:hidden">
+            <span className="text-[#9cbf8c]">{String(active + 1).padStart(2, '0')}</span> {current.label}
+          </p>
+        </div>
+      </div>
+
+      {/* Indicateur de défilement */}
+      <a
+        href="#expertise"
+        aria-label="Faire défiler vers la suite"
+        className="absolute bottom-8 right-6 hidden xl:flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white/80 transition hover:border-white hover:text-white"
+      >
+        <ArrowDown className="h-4 w-4 gic-bob" />
+      </a>
+    </section>
+  )
+}

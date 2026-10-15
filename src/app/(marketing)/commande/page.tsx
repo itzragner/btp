@@ -86,7 +86,7 @@ export default function CommandePage() {
   if (items.length === 0) return null
 
   return (
-    <div className="py-16 md:py-24 bg-background">
+    <div className="pt-28 md:pt-36 pb-16 md:pb-24 bg-background min-h-[calc(100vh-16rem)]">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={[{ label: 'Panier', href: '/panier' }, { label: 'Commande' }]} />
         <h1 className="text-4xl sm:text-5xl font-black text-secondary mb-12">Finaliser ma commande</h1>

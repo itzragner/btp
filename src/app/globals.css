@@ -15,6 +15,9 @@
   --color-vert-fonce: var(--brand-vert-fonce);
   --color-vert-clair: var(--brand-vert-clair);
   --color-charcoal: var(--brand-charcoal);
+  --color-night: var(--brand-night);
+  --color-night-deep: var(--brand-night-deep);
+  --color-sage-light: var(--brand-sage-light);
 
   /* Legacy brand colors aliases mapped to new 2026 palette */
   --color-terre: var(--brand-vert-fonce);
@@ -60,10 +63,13 @@
      CHARTE GRAPHIQUE GIC OFFICIELLE
      Hex #345030 | Hex #3C3C3B | Hex #719363
      ========================================== */
-  --brand-vert-fonce: hsl(113 25% 25%);  /* #345030 Vert Construction Principal */
-  --brand-vert-dark: hsl(103 20% 48%);   /* #719363 Vert Survol Light Green */
-  --brand-vert-clair: hsl(103 20% 48%);  /* #719363 Vert Sauge Secondaire */
-  --brand-charcoal: hsl(60 1% 23%);      /* #3C3C3B Anthracite Officiel */
+  --brand-vert-fonce: #345030;  /* #345030 Vert Construction Principal */
+  --brand-vert-dark: #2a4027;   /* Vert Survol Foncés */
+  --brand-vert-clair: #719363;  /* #719363 Vert Sauge Secondaire */
+  --brand-charcoal: #3C3C3B;    /* #3C3C3B Anthracite Officiel */
+  --brand-night: #1c2419;       /* Fond Nuit Immersif */
+  --brand-night-deep: #141b12;  /* Fond Nuit Profond */
+  --brand-sage-light: #9cbf8c;  /* Sauge Éclaircie sur Fond Sombre */
   
   --brand-ink: hsl(60 1% 23%);           /* #3C3C3B Anthracite */
   --brand-slate: hsl(100 8% 36%);        /* #5C615A Gris Vert Slate */
@@ -121,8 +127,11 @@
     @apply bg-background text-foreground font-sans antialiased;
     line-height: 1.6;
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1, h2, h3, h4, h5, h6, .font-heading {
     font-family: var(--font-heading);
+  }
+  p {
+    text-wrap: pretty;
   }
 }
 
@@ -191,4 +200,106 @@
 
 .animate-marquee:hover {
   animation-play-state: paused;
+}
+/* ==========================================
+   ANIMATIONS PAGE D'ACCUEIL (HERO & RÉVÉLATIONS)
+   ========================================== */
+@keyframes gic-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+
+@keyframes gic-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gic-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes gic-bob {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(3px); }
+}
+
+.gic-kenburns {
+  animation: gic-kenburns 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.gic-rise {
+  animation: gic-rise 0.45s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.gic-progress {
+  animation-name: gic-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.gic-bob {
+  animation: gic-bob 1.8s ease-in-out infinite;
+}
+
+/* Trame façon plan technique */
+.gic-blueprint {
+  background-image:
+    linear-gradient(to right, #fff 1px, transparent 1px),
+    linear-gradient(to bottom, #fff 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to right, black, transparent 70%);
+}
+
+/* Apparition au défilement (composant Reveal) — en layer components pour que
+   les utilitaires Tailwind (transition-all, hover…) restent prioritaires */
+@layer components {
+  .gic-reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.8s cubic-bezier(.2, .7, .2, 1), transform 0.8s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .gic-reveal[data-visible='true'] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gic-kenburns,
+  .gic-rise,
+  .gic-bob {
+    animation: none;
+  }
+  .gic-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Hero « Titre-fenêtre inversé » : grand mot qui change avec la photo */
+@keyframes gic-word-in {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
+@keyframes gic-word-out {
+  from { transform: none; }
+  to { transform: translateY(-105%); }
+}
+
+@keyframes gic-settle {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+
+.gic-word-in { animation: gic-word-in 0.45s cubic-bezier(.77, 0, .18, 1) both; }
+.gic-word-out { animation: gic-word-out 0.45s cubic-bezier(.77, 0, .18, 1) both; }
+.gic-settle { animation: gic-settle 1.2s cubic-bezier(.2, .7, .2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gic-word-in, .gic-word-out, .gic-settle { animation: none; }
 }

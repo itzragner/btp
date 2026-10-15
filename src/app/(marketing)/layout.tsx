@@ -49,10 +49,10 @@ export default async function MarketingLayout({
       lang="fr"
       className={`${montserratHeading.variable} ${montserratBody.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full flex flex-col bg-background text-foreground overflow-x-clip">
         <CartProvider>
           <Header telephone={organization.telephone} />
-          <main className="grow">{children}</main>
+          <main className="grow overflow-x-clip">{children}</main>
           <Footer />
           <CookieBanner />
           <ChatWidget telephone={organization.telephone} email={organization.email} content={chatbotContent} />

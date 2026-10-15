@@ -1,19 +1,25 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import Breadcrumbs from '@/components/seo/Breadcrumbs'
+import PageHero from '@/components/marketing/PageHero'
+import CtaBand from '@/components/marketing/CtaBand'
 import ShopCatalogClient, { type CatalogProduct } from '@/components/shop/ShopCatalogClient'
 import { fallbackProducts } from '@/lib/shop/fallback-products'
+import { VISUALS } from '@/lib/visuals'
+import { getOrganization } from '@/lib/seo/organization'
+import { ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: 'Boutique - Matériaux, Entretien, Décoration & Outillage | GIC',
+  title: 'Boutique — Matériaux, Entretien, Décoration & Outillage | GIC',
   description:
-    'Découvrez la boutique GIC : matériaux, produits d\'entretien, décoration et outillage liés à nos prestations de rénovation et d\'aménagements extérieurs.',
+    'Découvrez la boutique GIC : matériaux, produits d\'entretien, décoration et outillage recommandés pour vos chantiers de rénovation et aménagements extérieurs.',
 }
 
 export default async function BoutiquePage() {
+  const organization = await getOrganization()
   let products: CatalogProduct[] = []
 
   try {
@@ -32,22 +38,36 @@ export default async function BoutiquePage() {
   const displayProducts = products.length > 0 ? products : (fallbackProducts as unknown as CatalogProduct[])
 
   return (
-    <div className="py-16 md:py-24 bg-background">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Breadcrumbs items={[{ label: 'Boutique' }]} />
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-sm font-bold uppercase tracking-wider text-primary">Boutique GIC</span>
-          <h1 className="text-4xl sm:text-5xl font-black text-secondary mt-2 mb-6">
-            Matériaux & Accessoires
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            Retrouvez une sélection de matériaux, produits d&apos;entretien, décoration et outillage liés à nos
-            prestations de rénovation et d&apos;aménagements extérieurs.
-          </p>
-        </div>
+    <div className="flex flex-col w-full bg-white text-[#3C3C3B]">
+      {/* 1. Page Hero */}
+      <PageHero
+        eyebrow="Matériaux & Équipements Pro"
+        title="La Boutique BTP"
+        highlight="Matériaux & Équipements Professionnels"
+        description="Spécialiste du matériel BTP, GIC propose une sélection rigoureuse de produits d’entretien, revêtements et outillage professionnel."
+        image={VISUALS.boutique.hero.src}
+        imageAlt={VISUALS.boutique.hero.alt}
+        breadcrumbs={<Breadcrumbs items={[{ label: 'Boutique' }]} />}
+        actions={
+          <a
+            href="#catalogue"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#719363] px-7 py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#345030]"
+          >
+            Découvrir les produits de chantier
+            <ArrowRight className="h-4 w-4" />
+          </a>
+        }
+      />
 
-        <ShopCatalogClient products={displayProducts} />
-      </div>
+      {/* 2. Shop Catalog Section */}
+      <section id="catalogue" className="scroll-mt-24 py-16 sm:py-24 bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <ShopCatalogClient products={displayProducts} />
+        </div>
+      </section>
+
+      {/* 3. CTA Band */}
+      <CtaBand telephone={organization.telephone} />
     </div>
   )
 }

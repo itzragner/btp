@@ -1,6 +1,8 @@
 import Image from 'next/image'
 import { getOrganization } from '@/lib/seo/organization'
 import { SOCIAL_ICONS, SOCIAL_LABELS } from '@/components/icons/SocialIcons'
+import type { SocialPlatform } from '@/lib/seo/organization'
+import { ArrowUpRight } from 'lucide-react'
 
 export interface SocialWallImage {
   url: string
@@ -13,27 +15,67 @@ interface SocialWallProps {
 
 export default async function SocialWall({ fallbackImages = [] }: SocialWallProps) {
   const organization = await getOrganization()
-  const socialProfiles = organization.socialLinks.map((link) => ({
-    name: SOCIAL_LABELS[link.platform] || 'Réseau social',
-    href: link.url,
-    Icon: SOCIAL_ICONS[link.platform] || SOCIAL_ICONS.other,
-  }))
+
+  // Présentation par défaut des réseaux connus ; les liens eux-mêmes (plateformes, URLs, ordre)
+  // viennent de /admin → Coordonnées de l'entreprise → Réseaux sociaux.
+  const CHANNEL_PRESETS: Partial<Record<SocialPlatform, { handle: string; description: string; image: string; alt: string }>> = {
+    instagram: {
+      handle: '@gic_btp',
+      description: 'Reels, stories et coulisses des chantiers',
+      image: '/images/renovation-interieure.jpg',
+      alt: "Rénovation d'intérieur GIC Constructions",
+    },
+    facebook: {
+      handle: 'GIC Constructions',
+      description: 'Actualités, livraisons et avis clients',
+      image: '/images/amenagement-exterieur-vrd.jpg',
+      alt: 'Aménagement extérieur et VRD GIC',
+    },
+    pinterest: {
+      handle: '@gicbtp',
+      description: 'Inspirations, matériaux et moodboards',
+      image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&auto=format&fit=crop',
+      alt: 'Inspirations architecturales et tendances',
+    },
+  }
+
+  const channels = organization.socialLinks.map((link, i) => {
+    const preset = CHANNEL_PRESETS[link.platform]
+    const name = SOCIAL_LABELS[link.platform] || 'Réseau social'
+    return {
+      name,
+      handle: preset?.handle ?? '',
+      description: preset?.description ?? `Suivez GIC sur ${name}`,
+      href: link.url,
+      Icon: SOCIAL_ICONS[link.platform] || SOCIAL_ICONS.other,
+      image: fallbackImages[i]?.url || preset?.image || '/images/ile-de-france-paris.jpg',
+      alt: fallbackImages[i]?.alt || preset?.alt || `GIC sur ${name}`,
+    }
+  })
+
   const widgetId = process.env.NEXT_PUBLIC_SOCIAL_WALL_WIDGET_ID
-  const displayImages = fallbackImages.slice(0, 6)
 
   return (
-    <section className="py-20 bg-slate-50 border-t border-border">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-5xl mx-auto mb-12">
-          <span className="text-xs font-bold uppercase tracking-wider text-primary">Suivez nos chantiers</span>
-          <h2 className="text-3xl font-extrabold text-secondary mt-2 mb-4">GIC sur les réseaux sociaux</h2>
-          <p className="text-muted-foreground md:whitespace-nowrap">
-            Retrouvez nos réalisations en temps réel et suivez l&apos;avancement de nos chantiers sur Instagram, Facebook et Pinterest.
+    <section className="relative py-14 sm:py-18 bg-gradient-to-b from-[#1c2419] via-[#161d13] to-[#12170f] text-white border-t border-[#719363]/25 overflow-hidden">
+      {/* Subtle blueprint pattern overlay */}
+      <div className="absolute inset-0 bg-gic-blueprint opacity-[0.05] pointer-events-none" />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[#9cbf8c] text-[11px] font-bold uppercase tracking-[0.2em] mb-3 backdrop-blur-xs">
+            Réseaux Sociaux
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight mt-1 mb-3 text-balance">
+            GIC sur les réseaux sociaux
+          </h2>
+          <p className="text-slate-300 text-sm sm:text-base leading-relaxed text-pretty">
+            Retrouvez nos réalisations en temps réel et suivez l&apos;avancement de nos chantiers.
           </p>
         </div>
 
         {widgetId ? (
-          <div className="mx-auto max-w-4xl rounded-xl overflow-hidden border border-border bg-white">
+          <div className="mx-auto max-w-4xl rounded-2xl overflow-hidden border border-white/20 bg-black/40 backdrop-blur-md shadow-2xl">
             <iframe
               src={`https://snapwidget.com/embed/${widgetId}`}
               className="w-full"
@@ -42,42 +84,57 @@ export default async function SocialWall({ fallbackImages = [] }: SocialWallProp
               loading="lazy"
             />
           </div>
-        ) : displayImages.length > 0 ? (
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-6 max-w-5xl mx-auto">
-            {displayImages.map((img, idx) => (
-              <div key={idx} className="relative w-44 sm:w-56 md:w-64 aspect-square rounded-xl overflow-hidden bg-muted shadow-sm hover:shadow-md transition-all duration-300 hover:scale-[1.02]">
-                <Image
-                  src={img.url}
-                  alt={img.alt}
-                  fill
-                  sizes="(max-width: 640px) 176px, 256px"
-                  className="object-cover"
-                />
-              </div>
+        ) : (
+          /* 3 Clean Immersive Channel Cards */
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {channels.map(({ name, handle, description, href, Icon, image, alt }, i) => (
+              <a
+                key={i}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative flex flex-col rounded-2xl overflow-hidden bg-white/5 border border-white/15 hover:border-[#9cbf8c]/70 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl"
+              >
+                {/* Photo frame */}
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-black/30">
+                  <Image
+                    src={image}
+                    alt={alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#141b12]/90 via-transparent to-black/20" />
+
+                  {/* Top-right badge */}
+                  <div className="absolute top-3.5 right-3.5 p-2 rounded-xl bg-black/40 backdrop-blur-md border border-white/15 text-white group-hover:text-[#9cbf8c] transition-colors">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                </div>
+
+                {/* Bottom info */}
+                <div className="p-5 flex items-center justify-between gap-3 bg-white/[0.03]">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-white text-base group-hover:text-[#9cbf8c] transition-colors">
+                        {name}
+                      </span>
+                      <span className="text-xs text-slate-400 font-medium">
+                        {handle}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-400 mt-1 line-clamp-1">
+                      {description}
+                    </p>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white/10 group-hover:bg-[#345030] text-slate-300 group-hover:text-white transition-all shrink-0">
+                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
+                </div>
+              </a>
             ))}
           </div>
-        ) : (
-          <div className="text-center py-12 border border-dashed border-border rounded-xl bg-white">
-            <p className="text-muted-foreground text-sm">
-              Notre fil Instagram sera bientôt disponible directement ici.
-            </p>
-          </div>
         )}
-
-        <div className="flex items-center justify-center gap-6 mt-10">
-          {socialProfiles.map(({ name, href, Icon }, i) => (
-            <a
-              key={i}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-sm font-semibold text-secondary hover:text-primary transition-colors"
-            >
-              <Icon className="h-5 w-5" />
-              <span className="hidden sm:inline">{name}</span>
-            </a>
-          ))}
-        </div>
       </div>
     </section>
   )

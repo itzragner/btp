@@ -100,7 +100,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
   }
 
   return (
-    <article className="py-16 md:py-24 bg-background">
+    <article className="pt-28 md:pt-36 pb-16 md:pb-24 bg-background min-h-[calc(100vh-16rem)]">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <JsonLd data={productJsonLd} />
         <Breadcrumbs items={[{ label: 'Boutique', href: '/boutique' }, { label: product.name }]} />

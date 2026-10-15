@@ -1,14 +1,17 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import ProjectGallery from '@/components/marketing/ProjectGallery'
 import ShareButtons from '@/components/marketing/ShareButtons'
+import CtaBand from '@/components/marketing/CtaBand'
+import Reveal from '@/components/marketing/Reveal'
 import { renderLexical } from '@/lib/render-lexical'
-import { buttonVariants } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
-import { ArrowLeft, MapPin, Calendar, User, Hammer } from 'lucide-react'
+import { ArrowLeft, MapPin, Calendar, User, Hammer, CheckCircle2 } from 'lucide-react'
 import Breadcrumbs from '@/components/seo/Breadcrumbs'
+import { getOrganization } from '@/lib/seo/organization'
+import { VISUALS } from '@/lib/visuals'
 import type { Metadata } from 'next'
 import type { Realisation, Media } from '@/payload-types'
 
@@ -20,7 +23,6 @@ interface PageProps {
   }>
 }
 
-// Fallback realisations if DB is empty
 const fallbackRealisationsList = [
   {
     id: 'fallback-1',
@@ -31,7 +33,7 @@ const fallbackRealisationsList = [
     location: 'Paris 8e',
     year: 2024,
     client: 'Particulier',
-    imageUrl: '/images/placeholders/renovation_haussmannien.png',
+    imageUrl: VISUALS.renovation.intro.src,
     descriptionRichText: {
       root: {
         type: 'root',
@@ -68,7 +70,7 @@ const fallbackRealisationsList = [
     location: 'Meudon (92)',
     year: 2023,
     client: 'Particulier',
-    imageUrl: '/images/placeholders/vrd_pavage_cour.png',
+    imageUrl: VISUALS.vrd.intro.src,
     descriptionRichText: {
       root: {
         type: 'root',
@@ -105,7 +107,7 @@ const fallbackRealisationsList = [
     location: 'Boulogne-Billancourt (92)',
     year: 2024,
     client: 'Professionnel',
-    imageUrl: '/images/placeholders/renovation_bureaux.png',
+    imageUrl: VISUALS.renovation.hero.src,
     descriptionRichText: {
       root: {
         type: 'root',
@@ -134,7 +136,6 @@ const fallbackRealisationsList = [
   }
 ]
 
-/** Réalisation Payload avec sa galerie peuplée (comportement par défaut de `payload.find`). */
 type PopulatedRealisation = Omit<Realisation, 'gallery'> & { gallery: Media[] }
 type FallbackRealisationItem = (typeof fallbackRealisationsList)[number]
 type DisplayRealisation = PopulatedRealisation | FallbackRealisationItem
@@ -151,22 +152,16 @@ async function getProject(slug: string): Promise<DisplayRealisation | null> {
   } catch (error) {
     console.warn('Payload fetch error:', error)
   }
-
-  // Return fallback if slug matches
   return fallbackRealisationsList.find((item) => item.slug === slug) || null
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
   const project = await getProject(slug)
-  if (!project) {
-    return {
-      title: 'Chantier non trouvé | GIC',
-    }
-  }
+  if (!project) return { title: 'Chantier non trouvé | GIC' }
 
   return {
-    title: `${project.title} - Chantier GIC ${project.location}`,
+    title: `${project.title} — Chantier GIC ${project.location}`,
     description: project.summary,
   }
 }
@@ -174,6 +169,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function RealisationDetailPage({ params }: PageProps) {
   const { slug } = await params
   const project = await getProject(slug)
+  const organization = await getOrganization()
 
   if (!project) {
     notFound()
@@ -182,10 +178,9 @@ export default async function RealisationDetailPage({ params }: PageProps) {
   const gallery = ('gallery' in project ? project.gallery : []).filter(
     (img): img is Media & { url: string } => !!img.url,
   )
-  const imageUrl = 'imageUrl' in project ? project.imageUrl : undefined
+  const mainImageUrl = 'imageUrl' in project ? project.imageUrl : (gallery[0]?.url || VISUALS.realisations.hero.src)
   const richTextContent = 'content' in project ? project.content : project.descriptionRichText
 
-  // Fetch other projects for internal linking
   let otherProjects: PopulatedRealisation[] = []
   try {
     const payload = await getPayload({ config: configPromise })
@@ -196,7 +191,7 @@ export default async function RealisationDetailPage({ params }: PageProps) {
     })
     otherProjects = res.docs as unknown as PopulatedRealisation[]
   } catch {
-    // ignore : on retombe sur les projets de démonstration ci-dessous
+    // fallback below
   }
 
   const displayOther: DisplayRealisation[] = otherProjects.length > 0
@@ -204,128 +199,196 @@ export default async function RealisationDetailPage({ params }: PageProps) {
     : fallbackRealisationsList.filter((p) => p.slug !== slug).slice(0, 3)
 
   return (
-    <article className="py-16 md:py-24 bg-background">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        
-        <Breadcrumbs
-          items={[
-            { label: 'Réalisations', href: '/realisations' },
-            { label: project.title },
-          ]}
-        />
+    <article className="flex flex-col w-full bg-white text-[#3C3C3B]">
+      {/* 1. Header Hero Banner */}
+      <section className="relative isolate overflow-hidden bg-[#1c2419] text-white flex flex-col justify-start min-h-[460px] sm:min-h-[500px] md:min-h-[540px] pt-24 sm:pt-28 md:pt-32 pb-10 sm:pb-14">
+        <div className="absolute inset-0 -z-20 overflow-hidden">
+          <Image
+            src={mainImageUrl}
+            alt={project.title}
+            fill
+            priority
+            className="object-cover opacity-35 select-none"
+          />
+        </div>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#141b12] via-[#1c2419]/80 to-[#1c2419]/60" />
 
-        {/* Back Link */}
-        <Link href="/realisations" className="inline-flex items-center text-sm font-semibold text-primary hover:underline mb-8">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Retour aux réalisations
-        </Link>
-
-        {/* Project Title & Badges */}
-        <div className="border-b border-border pb-8 mb-8">
-          <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary border border-primary/20 uppercase">
-            {project.pole === 'renovation' ? 'Pôle Rénovation Intérieure' : 'Pôle Aménagements Extérieurs / VRD'}
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-black text-secondary mt-4 tracking-tight leading-tight">
-            {project.title}
-          </h1>
-          <p className="mt-4 text-lg sm:text-xl text-muted-foreground">
-            {project.summary}
-          </p>
-          <div className="mt-6">
-            <ShareButtons
-              path={`/realisations/${project.slug}`}
-              title={project.title}
-              imageUrl={gallery[0]?.url || imageUrl}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-6">
+            <Breadcrumbs
+              items={[
+                { label: 'Réalisations', href: '/realisations' },
+                { label: project.title },
+              ]}
             />
           </div>
-        </div>
 
-        {/* Metadata Sheet */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-slate-50 border border-border rounded-xl p-6 mb-12">
-          <div className="flex items-center space-x-3">
-            <MapPin className="h-5 w-5 text-primary flex-shrink-0" />
-            <div>
-              <p className="text-xs text-muted-foreground">Localisation</p>
-              <p className="text-sm font-bold text-secondary">{project.location}</p>
-            </div>
-          </div>
-          <div className="flex items-center space-x-3">
-            <Calendar className="h-5 w-5 text-primary flex-shrink-0" />
-            <div>
-              <p className="text-xs text-muted-foreground">Année</p>
-              <p className="text-sm font-bold text-secondary">{project.year}</p>
-            </div>
-          </div>
-          <div className="flex items-center space-x-3">
-            <User className="h-5 w-5 text-primary flex-shrink-0" />
-            <div>
-              <p className="text-xs text-muted-foreground">Client</p>
-              <p className="text-sm font-bold text-secondary">{project.client}</p>
-            </div>
-          </div>
-          <div className="flex items-center space-x-3">
-            <Hammer className="h-5 w-5 text-primary flex-shrink-0" />
-            <div>
-              <p className="text-xs text-muted-foreground">Activité</p>
-              <p className="text-sm font-bold text-secondary capitalize">{project.pole === 'renovation' ? 'Intérieur' : 'Extérieur / VRD'}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Gallery */}
-        <div className="mb-12">
-          <h2 className="text-xl font-bold text-secondary mb-4">Galerie Photos du chantier</h2>
-          <ProjectGallery gallery={gallery} fallbackImages={imageUrl ? [imageUrl] : []} />
-        </div>
-
-        {/* Detail Description */}
-        <div className="prose prose-slate max-w-none mb-16 border-t border-border pt-8">
-          <h2 className="text-2xl font-bold text-secondary mb-4">Détails de l&apos;intervention</h2>
-          {renderLexical(richTextContent)}
-        </div>
-
-        {/* CTA Banner */}
-        <div className="bg-primary text-white rounded-2xl p-8 text-center mb-16 flex flex-col items-center">
-          <h3 className="text-xl sm:text-2xl font-extrabold mb-3">Un projet similaire ?</h3>
-          <p className="text-white/90 max-w-md text-sm sm:text-base mb-6">
-            Prenez contact avec notre conseiller technique pour réaliser une étude gratuite et estimer votre chantier.
-          </p>
           <Link
-            href={`/devis?pole=${project.pole}&ref=${project.slug}`}
-            className={cn(
-              buttonVariants({ size: 'lg' }),
-              "font-bold bg-white text-primary hover:bg-slate-100 transition-all duration-300 text-center flex items-center justify-center shadow-md px-6"
-            )}
+            href="/realisations"
+            className="inline-flex items-center text-xs font-bold uppercase tracking-wider text-[#9cbf8c] hover:underline mb-6"
           >
-            Faire mon devis
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Retour à la liste des chantiers
           </Link>
-        </div>
 
-        {/* Internal Linking / Other Projects */}
-        <div className="border-t border-border pt-12">
-          <h3 className="text-xl font-bold text-secondary mb-8">Autres réalisations à découvrir</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {displayOther.map((other) => (
-              <div key={other.id} className="group relative flex flex-col bg-card border border-border rounded-xl p-4 shadow-sm hover:shadow-md transition-all duration-300">
-                <span className="text-xs font-semibold text-primary uppercase">
-                  {other.pole === 'renovation' ? 'Intérieur' : 'Extérieur / VRD'}
-                </span>
-                <h4 className="font-bold text-secondary mt-1 mb-2 line-clamp-1 group-hover:text-primary transition-colors">
-                  {other.title}
-                </h4>
-                <p className="text-xs text-muted-foreground line-clamp-2 mb-4">
-                  {other.summary}
-                </p>
-                <div className="mt-auto text-xs text-muted-foreground flex items-center">
-                  <MapPin className="h-3 w-3 mr-1" /> {other.location}
-                </div>
-                <Link href={`/realisations/${other.slug}`} className="absolute inset-0 opacity-0 z-10" />
+          <div className="max-w-4xl">
+            <span className="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#345030] text-[#9cbf8c] mb-4 border border-[#719363]/40">
+              {project.pole === 'renovation' ? 'Pôle Rénovation Intérieure' : 'Pôle VRD & Extérieurs'}
+            </span>
+
+            <h1 className="gic-word-in font-heading font-black uppercase text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-tight">
+              {project.title}
+            </h1>
+
+            <p className="mt-4 text-base sm:text-xl text-slate-200 leading-relaxed font-normal">
+              {project.summary}
+            </p>
+
+            <div className="mt-6">
+              <ShareButtons
+                path={`/realisations/${project.slug}`}
+                title={project.title}
+                imageUrl={mainImageUrl}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+      {/* Ligne de séparation verte GIC */}
+      <div className="h-[6px] w-full bg-[#719363] relative z-10 shadow-sm" />
+
+      {/* 2. Content Body & Sticky Specs Sidebar */}
+      <section className="py-16 sm:py-24 bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+            {/* Main Column: Rich Text & Gallery */}
+            <div className="lg:col-span-8 space-y-12">
+              {/* Photo Gallery Lightbox */}
+              <div>
+                <h2 className="text-xl font-bold font-heading text-[#3C3C3B] mb-6 flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-[#719363]" />
+                  Galerie photo du chantier
+                </h2>
+                <ProjectGallery gallery={gallery} fallbackImages={[mainImageUrl]} />
               </div>
+
+              {/* Rich Text Details */}
+              <div className="prose prose-slate max-w-none pt-8 border-t border-slate-100">
+                <h2 className="text-2xl font-bold font-heading text-[#3C3C3B] mb-6">
+                  Détails & Spécifications de l&apos;intervention
+                </h2>
+                {renderLexical(richTextContent)}
+              </div>
+            </div>
+
+            {/* Sidebar Column: Sticky Technical Specs */}
+            <div className="lg:col-span-4">
+              <div className="sticky top-28 space-y-6">
+                <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
+                  <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#719363] mb-6">
+                    Fiche Technique Chantier
+                  </h3>
+
+                  <div className="space-y-5 divide-y divide-slate-200/60">
+                    <div className="pt-3 first:pt-0 flex items-center justify-between">
+                      <span className="text-xs text-slate-500 font-semibold flex items-center gap-2">
+                        <MapPin className="h-4 w-4 text-[#719363]" /> Localisation
+                      </span>
+                      <span className="text-sm font-bold text-[#3C3C3B]">{project.location}</span>
+                    </div>
+
+                    <div className="pt-3 flex items-center justify-between">
+                      <span className="text-xs text-slate-500 font-semibold flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-[#719363]" /> Année de livraison
+                      </span>
+                      <span className="text-sm font-bold text-[#3C3C3B]">{project.year}</span>
+                    </div>
+
+                    <div className="pt-3 flex items-center justify-between">
+                      <span className="text-xs text-slate-500 font-semibold flex items-center gap-2">
+                        <User className="h-4 w-4 text-[#719363]" /> Maître d&apos;ouvrage
+                      </span>
+                      <span className="text-sm font-bold text-[#3C3C3B]">{project.client}</span>
+                    </div>
+
+                    <div className="pt-3 flex items-center justify-between">
+                      <span className="text-xs text-slate-500 font-semibold flex items-center gap-2">
+                        <Hammer className="h-4 w-4 text-[#719363]" /> Domaines
+                      </span>
+                      <span className="text-sm font-bold text-[#345030] capitalize">
+                        {project.pole === 'renovation' ? 'Rénovation' : 'VRD & Extérieurs'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-8 pt-6 border-t border-slate-200">
+                    <Link
+                      href={`/devis?pole=${project.pole}&ref=${project.slug}`}
+                      className="w-full inline-flex items-center justify-center font-bold bg-[#345030] text-white hover:bg-[#719363] rounded-xl py-3.5 px-4 text-sm shadow-md transition-all text-center"
+                    >
+                      Étudier un projet similaire
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="bg-[#1c2419] text-white rounded-2xl p-6 border border-white/10">
+                  <p className="text-xs font-bold text-[#9cbf8c] uppercase tracking-wider flex items-center gap-2 mb-2">
+                    <CheckCircle2 className="h-4 w-4" /> Garantie GIC
+                  </p>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Ouvrage garanti sous couverture décennale. Suivi post-livraison assuré par nos ingénieurs.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Projets Similaires */}
+      <section className="py-16 sm:py-24 bg-slate-50 border-t border-slate-100">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h3 className="text-2xl font-bold font-heading text-[#3C3C3B] mb-8">
+            Autres chantiers à découvrir
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {displayOther.map((other, idx) => (
+              <Reveal key={other.id} delay={idx * 120}>
+                <div className="group relative flex flex-col bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+                  <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+                    <Image
+                      src={('imageUrl' in other && other.imageUrl) || VISUALS.renovation.hero.src}
+                      alt={other.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-6">
+                    <span className="text-[11px] font-bold text-[#719363] uppercase tracking-wider">
+                      {other.pole === 'renovation' ? 'Rénovation' : 'VRD & Extérieur'}
+                    </span>
+                    <h4 className="text-base font-bold text-[#3C3C3B] mt-1 mb-2 line-clamp-1 group-hover:text-[#345030] transition-colors">
+                      {other.title}
+                    </h4>
+                    <p className="text-xs text-slate-500 line-clamp-2 mb-4">{other.summary}</p>
+                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                      <span className="flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5 text-[#719363]" /> {other.location}
+                      </span>
+                      <span className="font-bold text-[#3C3C3B]">{other.year}</span>
+                    </div>
+                  </div>
+                  <Link href={`/realisations/${other.slug}`} className="absolute inset-0 z-20 opacity-0" aria-label={other.title} />
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>
+      </section>
 
-      </div>
+      {/* 4. CTA Band */}
+      <CtaBand telephone={organization.telephone} />
     </article>
   )
 }
