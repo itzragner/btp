@@ -50,7 +50,6 @@ export default function Header({ telephone }: HeaderProps) {
     { name: 'Recrutement', href: '/recrutement' },
     { name: 'Boutique', href: '/boutique' },
     { name: 'À Propos', href: '/a-propos' },
-    { name: 'Contact', href: '/contact' },
   ]
 
   const isActive = (path: string) => pathname === path
