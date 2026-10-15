@@ -160,7 +160,11 @@ export const getOrganization = cache(async (): Promise<Organization> => {
       providerName: settings.hosting?.providerName || FALLBACK.hosting.providerName,
       providerAddress: settings.hosting?.providerAddress || FALLBACK.hosting.providerAddress,
       providerPhone: settings.hosting?.providerPhone || FALLBACK.hosting.providerPhone,
-      deploymentTool: settings.hosting?.deploymentTool || FALLBACK.hosting.deploymentTool,
+      // Champ optionnel : vidé dans /admin => ligne masquée. Le fallback ne sert que si le global
+      // n'a jamais été lu (base injoignable).
+      deploymentTool: settings.hosting
+        ? settings.hosting.deploymentTool || ''
+        : FALLBACK.hosting.deploymentTool,
     },
     openingHours: OPENING_HOURS,
     openingHoursRows:

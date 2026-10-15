@@ -3,6 +3,9 @@ import React from 'react'
 export function renderLexical(node: any): React.ReactNode {
   if (!node) return null
 
+  // Payload stocke les champs richText sous la forme { root: {...} } : on descend dans root.
+  if (!node.type && node.root) return renderLexical(node.root)
+
   if (node.type === 'root') {
     return (
       <div className="space-y-4">

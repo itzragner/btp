@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
@@ -21,7 +21,9 @@ import { toast } from 'sonner'
 
 export default function CommandePage() {
   const router = useRouter()
-  const { items, subtotal, totalWeight, clear } = useCart()
+  const { items, subtotal, totalWeight, clear, isHydrated } = useCart()
+  // Évite la redirection vers /panier entre le vidage du panier et l'arrivée sur la confirmation.
+  const orderPlaced = useRef(false)
   const [isPending, setIsPending] = useState(false)
 
   const {
@@ -44,12 +46,13 @@ export default function CommandePage() {
   const billingSameAsShipping = watch('billingSameAsShipping')
   const gdprConsent = watch('gdprConsent')
 
-  // Redirige vers le panier si celui-ci est vide (ou après un rechargement de page)
+  // Redirige vers le panier si celui-ci est vide — seulement une fois le panier relu depuis
+  // localStorage, sinon un rechargement de /commande renvoyait toujours vers /panier.
   useEffect(() => {
-    if (items.length === 0) {
+    if (isHydrated && items.length === 0 && !orderPlaced.current) {
       router.replace('/panier')
     }
-  }, [items.length, router])
+  }, [isHydrated, items.length, router])
 
   const shippingCost = calculateShippingCost(totalWeight, subtotal)
   const total = subtotal + shippingCost
@@ -67,6 +70,7 @@ export default function CommandePage() {
       })
 
       if (response.success && response.orderNumber) {
+        orderPlaced.current = true
         clear()
         router.push(`/commande/confirmation/${response.orderNumber}`)
       } else if (response.success) {
@@ -83,7 +87,7 @@ export default function CommandePage() {
     }
   }
 
-  if (items.length === 0) return null
+  if (!isHydrated || items.length === 0) return null
 
   return (
     <div className="pt-28 md:pt-36 pb-16 md:pb-24 bg-background min-h-[calc(100vh-16rem)]">

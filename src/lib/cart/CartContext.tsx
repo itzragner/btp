@@ -23,6 +23,8 @@ interface CartContextValue {
   itemCount: number
   subtotal: number
   totalWeight: number
+  /** false tant que le panier n'a pas été relu depuis localStorage (premier rendu client). */
+  isHydrated: boolean
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
@@ -89,7 +91,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ items, addItem, updateQuantity, removeItem, clear, itemCount, subtotal, totalWeight }}
+      value={{ items, addItem, updateQuantity, removeItem, clear, itemCount, subtotal, totalWeight, isHydrated }}
     >
       {children}
     </CartContext.Provider>
