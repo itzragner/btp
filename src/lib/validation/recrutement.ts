@@ -2,6 +2,13 @@ import { z } from 'zod'
 
 const phoneRegex = /^(?:(?:\+|00)33|0)\s*[1-9](?:[\s.-]*\d{2}){4}$/
 
+/**
+ * Taille max du CV joint à une candidature. Doit rester sous la limite de corps des Server
+ * Actions (experimental.serverActions.bodySizeLimit dans next.config.ts, fixée à 6 Mo).
+ */
+export const MAX_RESUME_SIZE_MB = 5
+export const MAX_RESUME_SIZE_BYTES = MAX_RESUME_SIZE_MB * 1024 * 1024
+
 export const companyRequestSchema = z.object({
   companyName: z.string().min(2, { message: 'Veuillez renseigner la raison sociale.' }),
   contactName: z.string().min(2, { message: 'Veuillez renseigner le nom du responsable.' }),

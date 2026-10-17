@@ -26,6 +26,8 @@ import { submitCompanyRequestAction, submitJobApplicationAction } from '@/app/ac
 import {
   companyRequestSchema,
   jobApplicationSchema,
+  MAX_RESUME_SIZE_BYTES,
+  MAX_RESUME_SIZE_MB,
   type CompanyRequestFormData,
   type JobApplicationFormData,
 } from '@/lib/validation/recrutement'
@@ -602,6 +604,14 @@ export default function RecrutementClient({ jobOffers }: { jobOffers: JobOffer[]
                           accept=".pdf,.doc,.docx"
                           onChange={(e) => {
                             const file = e.target.files?.[0]
+                            if (file && file.size > MAX_RESUME_SIZE_BYTES) {
+                              // Refusé avant l'envoi : au-delà, la Server Action rejette la requête entière.
+                              toast.error(`Votre CV dépasse ${MAX_RESUME_SIZE_MB} Mo. Merci de joindre un fichier plus léger.`)
+                              e.target.value = ''
+                              setResumeFileName('')
+                              setResumeFile(null)
+                              return
+                            }
                             if (file) {
                               setResumeFileName(file.name)
                               setResumeFile(file)
@@ -611,7 +621,7 @@ export default function RecrutementClient({ jobOffers }: { jobOffers: JobOffer[]
                         />
                         <Upload className="h-5 w-5 text-slate-500" />
                         <span className="text-xs font-semibold text-slate-700 truncate">
-                          {resumeFileName || 'Joindre votre CV (PDF, DOCX)'}
+                          {resumeFileName || `Joindre votre CV (PDF, DOCX — ${MAX_RESUME_SIZE_MB} Mo max)`}
                         </span>
                       </div>
                     </div>
