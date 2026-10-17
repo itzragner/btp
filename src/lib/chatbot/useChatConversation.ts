@@ -119,7 +119,7 @@ function buildQuoteFormData(answers: CollectedAnswers): QuoteFormData {
 
 export function useChatConversation(contact: ContactInfo, content: ChatbotContentData) {
   const tree = useMemo(() => buildChatTree(content), [content])
-  const reducer = useMemo(() => makeChatReducer(tree, contact), [tree, contact.telephone, contact.email])
+  const reducer = useMemo(() => makeChatReducer(tree, contact), [tree, contact.telephone, contact.email, contact.openingHours])
   const [state, dispatch] = useReducer(reducer, undefined, () => createInitialState(tree, contact))
 
   const currentNode = tree[state.currentNodeId]

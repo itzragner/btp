@@ -134,6 +134,7 @@ export async function createOrderAction(input: CheckoutRequestData) {
         total,
         notes: data.customer.notes,
       },
+      context: { skipMarkAsRead: true },
     })
 
     // 5. Décrémente le stock (best-effort, non transactionnel)

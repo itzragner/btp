@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, ShoppingCart } from 'lucide-react'
+import { Menu, X, ShoppingCart, Phone } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { formatPhoneDisplay } from '@/lib/seo/site-info'
@@ -19,15 +19,29 @@ export default function Header({ telephone }: HeaderProps) {
   const pathname = usePathname()
   const { itemCount } = useCart()
 
+  const isHome = pathname === '/'
+
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 30)
+      setScrolled(window.scrollY > 40)
     }
 
     handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isOpen])
 
   const navLinks = [
     { name: 'Rénovation Intérieure', href: '/renovation-interieure' },
@@ -36,7 +50,6 @@ export default function Header({ telephone }: HeaderProps) {
     { name: 'Recrutement', href: '/recrutement' },
     { name: 'Boutique', href: '/boutique' },
     { name: 'À Propos', href: '/a-propos' },
-    { name: 'Contact', href: '/contact' },
   ]
 
   const isActive = (path: string) => pathname === path
@@ -48,139 +61,234 @@ export default function Header({ telephone }: HeaderProps) {
     }
   }
 
-  return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-300 backdrop-blur-md border-b",
-        scrolled
-          ? "bg-background/60 border-border/50 shadow-md"
-          : "bg-background/95 border-border shadow-none"
-      )}
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-20 md:h-24 items-center justify-between xl:justify-center gap-4 xl:gap-6 2xl:gap-8">
-          {/* Logo - Switches between /logo.png (at top) and /logo_icone.png (on scroll) */}
-          <Link
-            href="/"
-            onClick={handleLogoClick}
-            className={cn(
-              "inline-flex items-center justify-center h-14 sm:h-18 md:h-20 group flex-shrink-0 transition-all duration-300",
-              scrolled && "mr-4 sm:mr-6 xl:mr-8"
-            )}
-          >
-            <img
-              src={scrolled ? "/logo_icone.png" : "/logo.png"}
-              alt="GIC CONSTRUCTIONS - BATIMENT TRAVAUX PUBLIC"
-              className={cn(
-                "w-auto object-contain transition-transform group-hover:scale-[1.03]",
-                scrolled
-                  ? "h-5 sm:h-6 md:h-7"
-                  : "h-14 sm:h-18 md:h-20"
-              )}
-            />
-          </Link>
+  // Only pages with a dark hero banner start with a transparent header & white text before scrolling
+  const darkHeroRoutes = [
+    '/',
+    '/renovation-interieure',
+    '/vrd-amenagements-exterieurs',
+    '/realisations',
+    '/recrutement',
+    '/boutique',
+    '/a-propos',
+    '/contact',
+    '/devis',
+    '/politique-de-confidentialite',
+    '/mentions-legales',
+  ]
+  const hasDarkHero = darkHeroRoutes.includes(pathname) || pathname.startsWith('/realisations/')
 
-          {/* Desktop Navigation & Actions with Responsive Uniform Gap */}
-          <div className="hidden xl:flex items-center justify-center gap-3 xl:gap-5 2xl:gap-7 flex-shrink-0">
-            <nav className="flex items-center justify-center gap-3 xl:gap-5 2xl:gap-7">
-              {navLinks.map((link) => (
+  const isTransparent = hasDarkHero && !scrolled
+
+  return (
+    <>
+      <header
+        className={cn(
+          'w-full transition-all duration-300 z-50 fixed top-0 left-0 right-0',
+          isTransparent
+            ? 'bg-transparent border-b border-white/10 text-white shadow-none'
+            : 'bg-background/95 backdrop-blur-md border-b border-border/80 text-[#3C3C3B] shadow-sm'
+        )}
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-20 md:h-24 items-center justify-start gap-2 xl:gap-4">
+            {/* Logo */}
+            <Link
+              href="/"
+              onClick={handleLogoClick}
+              className="flex h-full items-center shrink-0 transition-transform hover:scale-[1.02] focus:outline-none"
+            >
+              <img
+                src={isTransparent ? '/logo-negative.png' : '/logo.png'}
+                alt="GIC CONSTRUCTIONS - BATIMENT TRAVAUX PUBLIC"
+                className="h-10 sm:h-12 md:h-14 2xl:h-16 w-auto object-contain transition-all"
+              />
+            </Link>
+
+            {/* Shifted Left Desktop Navigation (Nav links + Phone + Cart + Devis Button) */}
+            <nav className="hidden xl:flex h-full items-center justify-start gap-1.5 xl:gap-2.5 2xl:gap-4 ml-2 xl:ml-4 2xl:ml-6 shrink-0">
+              {navLinks.map((link) => {
+                const active = isActive(link.href)
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={cn(
+                      'relative flex h-full items-center text-[11px] xl:text-xs 2xl:text-sm font-semibold transition-colors duration-200 group whitespace-nowrap shrink-0 px-0.5',
+                      isTransparent
+                        ? active
+                          ? 'text-white font-bold'
+                          : 'text-white/80 hover:text-white'
+                        : active
+                          ? 'text-[#345030] font-bold'
+                          : 'text-slate-700 hover:text-[#345030]'
+                    )}
+                  >
+                    <span>{link.name}</span>
+                    {/* Active line indicator */}
+                    <span
+                      className={cn(
+                        'absolute bottom-0 left-0 right-0 h-[3px] bg-[#719363] rounded-t-full transition-all duration-300',
+                        active
+                          ? 'opacity-100 scale-x-100'
+                          : 'opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-75'
+                      )}
+                    />
+                  </Link>
+                )
+              })}
+
+              <div className="h-5 w-px bg-current opacity-20 shrink-0 mx-0.5" />
+
+              <a
+                href={`tel:${telephone}`}
+                className={cn(
+                  'hidden 2xl:inline-flex items-center gap-1.5 text-xs xl:text-sm font-bold transition-colors whitespace-nowrap shrink-0',
+                  isTransparent
+                    ? 'text-white hover:text-[#9cbf8c]'
+                    : 'text-[#3C3C3B] hover:text-[#345030]'
+                )}
+              >
+                <Phone className="h-4 w-4 text-[#719363] shrink-0" />
+                <span className="whitespace-nowrap">{formatPhoneDisplay(telephone)}</span>
+              </a>
+
+              <Link
+                href="/panier"
+                className={cn(
+                  'relative inline-flex items-center justify-center p-2 transition-colors rounded-xl',
+                  isTransparent
+                    ? isActive('/panier')
+                      ? 'text-white bg-white/20'
+                      : 'text-white hover:bg-white/10'
+                    : isActive('/panier')
+                      ? 'text-[#345030] bg-[#345030]/10 font-bold'
+                      : 'text-slate-700 hover:bg-slate-100'
+                )}
+                aria-label={`Panier (${itemCount} article${itemCount > 1 ? 's' : ''})`}
+              >
+                <ShoppingCart className="h-5 w-5" />
+                {itemCount > 0 && (
+                  <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#345030] px-1 text-[10px] font-bold text-white shadow">
+                    {itemCount}
+                  </span>
+                )}
+              </Link>
+
+              <Link
+                href="/devis"
+                className={cn(
+                  buttonVariants({ size: 'default' }),
+                  'inline-flex items-center justify-center font-bold transition-all duration-300 bg-[#345030] text-white hover:bg-[#719363] rounded-xl px-3.5 xl:px-4 2xl:px-5 py-2.5 shadow-md hover:shadow-lg text-xs 2xl:text-sm whitespace-nowrap shrink-0'
+                )}
+              >
+                Demander un Devis
+              </Link>
+            </nav>
+
+            {/* Mobile Menu Trigger Button */}
+            <div className="xl:hidden flex h-full items-center gap-3 ml-auto">
+              <Link
+                href="/panier"
+                className={cn(
+                  'relative p-2 rounded-lg transition-colors',
+                  isTransparent
+                    ? isActive('/panier')
+                      ? 'text-white bg-white/20'
+                      : 'text-white'
+                    : isActive('/panier')
+                      ? 'text-[#345030] bg-[#345030]/10 font-bold'
+                      : 'text-[#3C3C3B]'
+                )}
+                aria-label="Panier"
+              >
+                <ShoppingCart className="h-6 w-6" />
+                {itemCount > 0 && (
+                  <span className="absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#345030] text-[10px] font-bold text-white">
+                    {itemCount}
+                  </span>
+                )}
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setIsOpen(true)}
+                className={cn(
+                  'inline-flex items-center justify-center rounded-xl p-2.5 transition-colors focus:outline-none',
+                  isTransparent
+                    ? 'text-white hover:bg-white/10'
+                    : 'text-[#3C3C3B] hover:bg-slate-100'
+                )}
+                aria-label="Ouvrir le menu principal"
+              >
+                <Menu className="h-7 w-7" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Menu Fullscreen Drawer */}
+      {isOpen && (
+        <div className="fixed inset-0 z-50 bg-[#1c2419] text-white flex flex-col justify-between p-6 sm:p-8 animate-in fade-in duration-200">
+          <div className="flex items-center justify-between border-b border-white/10 pb-6">
+            <Link href="/" onClick={() => setIsOpen(false)}>
+              <img
+                src="/logo-negative.png"
+                alt="GIC CONSTRUCTIONS"
+                className="h-12 w-auto object-contain"
+              />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              className="rounded-xl p-2 text-white/80 hover:bg-white/10 hover:text-white focus:outline-none"
+              aria-label="Fermer le menu"
+            >
+              <X className="h-8 w-8" />
+            </button>
+          </div>
+
+          <div className="my-auto py-8 space-y-4">
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#9cbf8c] mb-2">
+              Navigation principale
+            </p>
+            {navLinks.map((link) => {
+              const active = isActive(link.href)
+              return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`inline-flex items-center whitespace-nowrap text-xs xl:text-sm font-medium transition-colors hover:text-primary ${
-                    isActive(link.href) ? 'text-primary font-semibold' : 'text-muted-foreground'
-                  }`}
+                  onClick={() => setIsOpen(false)}
+                  className={cn(
+                    'block text-2xl sm:text-3xl font-heading font-bold transition-all py-1',
+                    active ? 'text-[#9cbf8c] pl-3 border-l-4 border-[#9cbf8c]' : 'text-white/85 hover:text-white hover:pl-2'
+                  )}
                 >
                   {link.name}
                 </Link>
-              ))}
-            </nav>
+              )
+            })}
+          </div>
 
+          <div className="border-t border-white/10 pt-6 space-y-4">
             <a
               href={`tel:${telephone}`}
-              className="inline-flex items-center whitespace-nowrap text-xs xl:text-sm font-semibold text-foreground hover:text-primary transition-colors"
+              className="flex items-center gap-3 text-lg font-bold text-white hover:text-[#9cbf8c]"
             >
+              <Phone className="h-5 w-5 text-[#9cbf8c]" />
               {formatPhoneDisplay(telephone)}
             </a>
 
             <Link
-              href="/panier"
-              className="relative inline-flex items-center justify-center text-secondary hover:text-primary transition-colors"
-              aria-label={`Panier (${itemCount} article${itemCount > 1 ? 's' : ''})`}
-            >
-              <ShoppingCart className="h-5 w-5" />
-              {itemCount > 0 && (
-                <span className="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
-                  {itemCount}
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/devis"
-              className={cn(
-                buttonVariants({ size: 'default' }),
-                "inline-flex items-center justify-center whitespace-nowrap font-semibold transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] text-xs xl:text-sm"
-              )}
-            >
-              Demander un Devis
-            </Link>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="xl:hidden">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none"
-            >
-              {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      {isOpen && (
-        <div className="xl:hidden border-b border-border bg-background px-4 pt-2 pb-6 space-y-4">
-          <div className="flex flex-col space-y-3">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                className={`text-base font-medium py-2 transition-colors hover:text-primary ${
-                  isActive(link.href) ? 'text-primary font-bold' : 'text-muted-foreground'
-                }`}
-              >
-                {link.name}
-              </Link>
-            ))}
-          </div>
-          <div className="pt-4 border-t border-border flex flex-col space-y-4">
-            <a href={`tel:${telephone}`} className="text-base font-semibold text-secondary">
-              {formatPhoneDisplay(telephone)}
-            </a>
-            <Link
-              href="/panier"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center text-base font-semibold text-secondary"
-            >
-              <ShoppingCart className="mr-2 h-5 w-5 text-primary" />
-              Mon panier {itemCount > 0 ? `(${itemCount})` : ''}
-            </Link>
-            <Link
               href="/devis"
               onClick={() => setIsOpen(false)}
-              className={cn(
-                buttonVariants({ size: 'lg' }),
-                "w-full font-bold text-center bg-[#345030] text-white hover:bg-[#719363] rounded-xl py-2.5"
-              )}
+              className="w-full inline-flex items-center justify-center font-bold text-center bg-[#719363] hover:bg-[#345030] text-white rounded-xl py-4 text-base shadow-lg transition-all"
             >
-              Demander un Devis
+              Demander un devis gratuit
             </Link>
           </div>
         </div>
       )}
-    </header>
+    </>
   )
 }

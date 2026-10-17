@@ -1,7 +1,7 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 
-const INBOX_COLLECTIONS = ['leads', 'company-requests', 'job-applications', 'chatbot-messages'] as const
+const INBOX_COLLECTIONS = ['leads', 'company-requests', 'job-applications', 'chatbot-messages', 'orders'] as const
 
 /**
  * Icône de notification en haut à droite de l'admin (à côté du compte), avec un badge du nombre

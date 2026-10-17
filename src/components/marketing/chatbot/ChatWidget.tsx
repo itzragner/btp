@@ -1,14 +1,17 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChatBubbleButton } from './ChatBubbleButton'
 import { ChatWindow } from './ChatWindow'
 import { useChatConversation } from '@/lib/chatbot/useChatConversation'
 import type { ChatbotContentData } from '@/lib/chatbot/getChatbotContent'
+import { formatOpeningHours, type OpeningHoursLine } from '@/lib/chatbot/conversation-tree'
+import { formatPhoneDisplay } from '@/lib/seo/site-info'
 
 interface ChatWidgetProps {
   telephone: string
   email: string
+  openingHours: OpeningHoursLine[]
   content: ChatbotContentData
 }
 
@@ -18,7 +21,7 @@ interface ChatWidgetProps {
  * cookies (CookieBanner.tsx, fixed bottom-0 pleine largeur, z-50) est affiché, pour ne jamais le
  * chevaucher — voir l'écoute de l'événement "gic-cookie-consent-changed" ci-dessous.
  */
-export default function ChatWidget({ telephone, email, content }: ChatWidgetProps) {
+export default function ChatWidget({ telephone, email, openingHours, content }: ChatWidgetProps) {
   const [open, setOpen] = useState(false)
   const [cookieBannerVisible, setCookieBannerVisible] = useState(false)
 
@@ -35,7 +38,9 @@ export default function ChatWidget({ telephone, email, content }: ChatWidgetProp
     return () => window.removeEventListener('gic-cookie-consent-changed', checkConsent)
   }, [])
 
-  const chat = useChatConversation({ telephone, email }, content)
+  const hoursText = useMemo(() => formatOpeningHours(openingHours), [openingHours])
+  // Même affichage que le header ("01 23 45 67 89") plutôt que le format international brut.
+  const chat = useChatConversation({ telephone: formatPhoneDisplay(telephone), email, openingHours: hoursText }, content)
 
   useEffect(() => {
     if (chat.state.submitStatus !== 'idle') return

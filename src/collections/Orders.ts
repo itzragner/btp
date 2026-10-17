@@ -1,10 +1,16 @@
 import type { CollectionConfig } from 'payload'
+import { markAsReadOnView } from './hooks/markAsRead'
 
 export const Orders: CollectionConfig = {
   slug: 'orders',
   admin: {
     useAsTitle: 'orderNumber',
+    // Lu/non-lu indiqué par le style du numéro de commande (TitleReadCell), comme les formulaires.
     defaultColumns: ['orderNumber', 'customerName', 'total', 'status', 'createdAt'],
+  },
+  hooks: {
+    // Nouvelle commande = notification (cloche + tableau de bord) jusqu'à l'ouverture de sa fiche.
+    afterRead: [markAsReadOnView('orders')],
   },
   access: {
     create: () => true, // Server Action publique (comme Leads)
@@ -14,6 +20,13 @@ export const Orders: CollectionConfig = {
   },
   fields: [
     {
+      name: 'isRead',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Lu',
+      admin: { position: 'sidebar' },
+    },
+    {
       name: 'orderNumber',
       type: 'text',
       required: true,
@@ -21,6 +34,9 @@ export const Orders: CollectionConfig = {
       index: true,
       admin: {
         position: 'sidebar',
+        components: {
+          Cell: '/src/components/admin/cells/TitleReadCell#TitleReadCell',
+        },
       },
     },
     {

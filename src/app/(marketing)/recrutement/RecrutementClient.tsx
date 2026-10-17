@@ -29,6 +29,9 @@ import {
   type CompanyRequestFormData,
   type JobApplicationFormData,
 } from '@/lib/validation/recrutement'
+import PageHero from '@/components/marketing/PageHero'
+import Breadcrumbs from '@/components/seo/Breadcrumbs'
+import { VISUALS } from '@/lib/visuals'
 
 export interface JobOffer {
   id: string
@@ -153,62 +156,30 @@ export default function RecrutementClient({ jobOffers }: { jobOffers: JobOffer[]
   return (
     <div className="bg-background text-foreground min-h-screen">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-white text-[#3C3C3B] py-16 lg:py-24 border-b border-slate-200">
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-50 via-white to-slate-100/80" />
-        
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 z-10">
-          <div className="max-w-3xl space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-bold text-[#719363] border border-slate-200 shadow-sm">
-              <Sparkles className="h-4 w-4 text-[#719363]" />
-              <span>Pôle Recrutement & Partenariats GIC</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl font-black text-[#3C3C3B] tracking-tight leading-tight">
-              Solutions de Personnel & <br className="hidden sm:inline" />
-              <span className="text-[#719363]">Opportunités de Carrière BTP</span>
-            </h1>
-
-            <p className="text-lg text-slate-600 leading-relaxed font-normal">
-              Que vous soyez une <strong className="text-[#3C3C3B] font-bold">entreprise du Bâtiment</strong> à la recherche d’équipes qualifiées et réactives, ou un <strong className="text-[#3C3C3B] font-bold">professionnel du secteur</strong> souhaitant faire évoluer sa carrière, GIC met son expertise à votre service.
-            </p>
-
-            {/* Quick Switch Badges */}
-            <div className="pt-4 flex flex-wrap gap-4">
-              <button
-                onClick={() => setActiveTab('societes')}
-                className={cn(
-                  "inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-semibold transition-all duration-200 text-sm shadow-md",
-                  activeTab === 'societes'
-                    ? "bg-[#345030] text-white shadow-lg ring-2 ring-[#345030]/40 font-bold"
-                    : "bg-[#719363] text-white hover:bg-[#719363]/90 font-semibold"
-                )}
-              >
-                <Building2 className="h-5 w-5" />
-                <span>Pour les Entreprises / Sociétés</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('personnel')}
-                className={cn(
-                  "inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-semibold transition-all duration-200 text-sm shadow-md",
-                  activeTab === 'personnel'
-                    ? "bg-[#345030] text-white shadow-lg ring-2 ring-[#345030]/40 font-bold"
-                    : "bg-[#719363] text-white hover:bg-[#719363]/90 font-semibold"
-                )}
-              >
-                <Users className="h-5 w-5" />
-                <span>Pour le Personnel & Candidats</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Pôle Recrutement & Partenariats"
+        title="Recrutement & Carrières"
+        highlight="Des Talents au Service du BTP"
+        description="Spécialiste du recrutement BTP, GIC met à disposition des équipes qualifiées et propose des opportunités de carrière stimulantes."
+        image={VISUALS.recrutement.hero.src}
+        imageAlt={VISUALS.recrutement.hero.alt}
+        breadcrumbs={<Breadcrumbs items={[{ label: 'Recrutement' }]} />}
+        actions={
+          <a
+            href="#pole-recrutement"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#719363] px-7 py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#345030]"
+          >
+            Consulter les offres & renforts
+            <ArrowRight className="h-4 w-4" />
+          </a>
+        }
+      />
 
       {/* Main Container */}
-      <section className="py-12 lg:py-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section id="pole-recrutement" className="scroll-mt-24 py-10 lg:py-14 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
         {/* Navigation Tabs Header */}
-        <div className="flex justify-center mb-12">
+        <div className="flex justify-center mb-10">
           <div className="inline-flex p-1.5 rounded-2xl bg-slate-200/70 border border-slate-300 shadow-inner max-w-xl w-full">
             <button
               onClick={() => setActiveTab('societes')}
@@ -693,7 +664,7 @@ export default function RecrutementClient({ jobOffers }: { jobOffers: JobOffer[]
       </section>
 
       {/* CTA Bottom Section */}
-      <section className="bg-[#3C3C3B] text-white py-12 border-t border-[#345030]/40 mb-10 sm:mb-16">
+      <section className="bg-[#3C3C3B] text-white py-12 border-t border-[#345030]/40">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center space-y-4">
           <h3 className="text-2xl font-bold">Une question directe concernant le recrutement ou nos prestations ?</h3>
           <p className="text-slate-300 text-sm max-w-xl mx-auto">

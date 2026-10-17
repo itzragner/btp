@@ -410,6 +410,7 @@ export interface Product {
  */
 export interface Order {
   id: number;
+  isRead?: boolean | null;
   orderNumber: string;
   status: 'pending_payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
   customerName: string;
@@ -882,6 +883,7 @@ export interface ProductsSelect<T extends boolean = true> {
  * via the `definition` "orders_select".
  */
 export interface OrdersSelect<T extends boolean = true> {
+  isRead?: T;
   orderNumber?: T;
   status?: T;
   customerName?: T;

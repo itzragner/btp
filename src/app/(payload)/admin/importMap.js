@@ -25,6 +25,7 @@ import { FavoriteCell as FavoriteCell_617675698f310a4fdde96ade2237529e } from '.
 import { TitleReadCell as TitleReadCell_853db2959178c4c6adae61c7623af495 } from '../../../../src/components/admin/cells/TitleReadCell'
 import { Icon as Icon_b04c0db8d89d68ff5dd20d513b3034b9 } from '../../../../src/components/admin/Icon'
 import { Logo as Logo_4522c7900ab0b0df414ce3e1574aaee4 } from '../../../../src/components/admin/Logo'
+import { DashboardButton as DashboardButton_6720a8a0aef6af0fe95409fa55883903 } from '../../../../src/components/admin/DashboardButton'
 import { NotificationBell as NotificationBell_ae227a5fb0df18e0bef59630b661d3fd } from '../../../../src/components/admin/NotificationBell'
 import { FavoritesNavLink as FavoritesNavLink_65ff6cd8d910ffbf079475956be19e02 } from '../../../../src/components/admin/FavoritesNavLink'
 import { SidebarLogo as SidebarLogo_d6f16b834e17edfd5fef4ff87edc96ac } from '../../../../src/components/admin/SidebarLogo'
@@ -61,6 +62,7 @@ export const importMap = {
   "/src/components/admin/cells/TitleReadCell#TitleReadCell": TitleReadCell_853db2959178c4c6adae61c7623af495,
   "/src/components/admin/Icon#Icon": Icon_b04c0db8d89d68ff5dd20d513b3034b9,
   "/src/components/admin/Logo#Logo": Logo_4522c7900ab0b0df414ce3e1574aaee4,
+  "/src/components/admin/DashboardButton#DashboardButton": DashboardButton_6720a8a0aef6af0fe95409fa55883903,
   "/src/components/admin/NotificationBell#NotificationBell": NotificationBell_ae227a5fb0df18e0bef59630b661d3fd,
   "/src/components/admin/FavoritesNavLink#FavoritesNavLink": FavoritesNavLink_65ff6cd8d910ffbf079475956be19e02,
   "/src/components/admin/SidebarLogo#SidebarLogo": SidebarLogo_d6f16b834e17edfd5fef4ff87edc96ac,

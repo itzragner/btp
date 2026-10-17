@@ -40,6 +40,21 @@ export interface CollectedAnswers {
 export interface ContactInfo {
   telephone: string
   email: string
+  /** Horaires déjà mis en forme (voir formatOpeningHours), issus de /admin → Coordonnées. */
+  openingHours: string
+}
+
+export interface OpeningHoursLine {
+  label: string
+  schedule: string
+  note?: string | null
+}
+
+/** Une ligne par créneau, même contenu que le pied de page et la page Contact. */
+export function formatOpeningHours(rows: OpeningHoursLine[]): string {
+  if (rows.length === 0) return ''
+  const lines = rows.map((row) => `• ${row.label} — ${row.schedule}${row.note ? ` (${row.note})` : ''}`)
+  return `Nos horaires :\n${lines.join('\n')}`
 }
 
 export interface ChatChoice {
@@ -156,7 +171,7 @@ export const STATIC_NODES: Record<ChatNodeId, ChatNode> = {
     id: 'faq_contact',
     kind: 'choice',
     botText:
-      'Bien sûr ! Vous pouvez nous appeler au {{telephone}} ou nous écrire à {{email}}. Nos bureaux sont ouverts du lundi au vendredi, de 8h00 à 18h00.',
+      'Bien sûr ! Vous pouvez nous appeler au {{telephone}} ou nous écrire à {{email}}.\n\n{{horaires}}',
     choices: [
       { label: '⬅ Retour aux questions', next: 'faq_root' },
       { label: '🏠 Menu principal', next: 'welcome' },
@@ -432,5 +447,9 @@ export function buildChatTree(content: ChatbotContentData): Record<ChatNodeId, C
  */
 export function resolveBotText(node: ChatNode, answers: CollectedAnswers, contact: ContactInfo): string {
   const raw = typeof node.botText === 'function' ? node.botText(answers) : node.botText
-  return raw.replace('{{telephone}}', contact.telephone).replace('{{email}}', contact.email)
+  return raw
+    .replace('{{telephone}}', contact.telephone)
+    .replace('{{email}}', contact.email)
+    .replace('{{horaires}}', contact.openingHours)
+    .trim()
 }
