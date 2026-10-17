@@ -15,6 +15,10 @@ FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+# Les variables NEXT_PUBLIC_* sont figées dans le code au moment du build : on les reçoit en
+# build arg (Render transmet automatiquement les variables d'environnement déclarées en ARG).
+ARG NEXT_PUBLIC_SERVER_URL
+ENV NEXT_PUBLIC_SERVER_URL=$NEXT_PUBLIC_SERVER_URL
 ENV PAYLOAD_SECRET=temporary_build_secret
 ENV DATABASE_URI=postgresql://postgres:postgres_password@localhost:5432/gic_db
 RUN pnpm build
