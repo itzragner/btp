@@ -3,7 +3,14 @@
 // import { headers } from 'next/headers' // Ré-activer avec le rate limiting ci-dessous.
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
-import { companyRequestSchema, jobApplicationSchema, type CompanyRequestFormData, type JobApplicationFormData } from '@/lib/validation/recrutement'
+import {
+  companyRequestSchema,
+  jobApplicationSchema,
+  MAX_RESUME_SIZE_BYTES,
+  MAX_RESUME_SIZE_MB,
+  type CompanyRequestFormData,
+  type JobApplicationFormData,
+} from '@/lib/validation/recrutement'
 // import { isRateLimited } from '@/lib/rate-limit' // Ré-activer avec le rate limiting ci-dessous.
 import { sendEmail } from '@/lib/email/resend'
 import {
@@ -120,6 +127,9 @@ export async function submitJobApplicationAction(rawFormData: FormData) {
 
   const resume = rawFormData.get('resume')
   const hasResume = resume instanceof File && resume.size > 0
+  if (hasResume && resume.size > MAX_RESUME_SIZE_BYTES) {
+    return { success: false, error: `Votre CV dépasse ${MAX_RESUME_SIZE_MB} Mo. Merci de joindre un fichier plus léger (PDF de préférence).` }
+  }
 
   try {
     const payload = await getPayload({ config: configPromise })
