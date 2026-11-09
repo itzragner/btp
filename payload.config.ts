@@ -31,6 +31,11 @@ export default buildConfig({
     },
     meta: {
       titleSuffix: '- GIC BTP',
+      // Remplace le favicon Payload par celui du site (fichiers générés dans src/app/).
+      icons: [
+        { rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' },
+        { rel: 'apple-touch-icon', type: 'image/png', sizes: '180x180', url: '/apple-icon.png' },
+      ],
     },
     components: {
       graphics: {
