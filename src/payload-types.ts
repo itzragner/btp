@@ -150,6 +150,10 @@ export interface UserAuthOperations {
 export interface User {
   id: number;
   name: string;
+  /**
+   * Un superadmin ne peut être ni supprimé ni rétrogradé.
+   */
+  role: 'superadmin' | 'admin';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -684,6 +688,7 @@ export interface PayloadMigration {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
