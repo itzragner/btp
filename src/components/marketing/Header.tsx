@@ -89,7 +89,8 @@ export default function Header({ telephone }: HeaderProps) {
             : 'bg-background/95 backdrop-blur-md border-b border-border/80 text-[#3C3C3B] shadow-sm'
         )}
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* 2xl : conteneur un peu plus large, sinon la nav (liens + téléphone + panier + devis) déborde */}
+        <div className="mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 sm:px-6 lg:px-8">
           <div className="flex h-20 md:h-24 items-center justify-start gap-2 xl:gap-4">
             {/* Logo */}
             <Link
@@ -142,7 +143,7 @@ export default function Header({ telephone }: HeaderProps) {
               <a
                 href={`tel:${telephone}`}
                 className={cn(
-                  'hidden 2xl:inline-flex items-center gap-1.5 text-xs xl:text-sm font-bold transition-colors whitespace-nowrap shrink-0',
+                  'inline-flex items-center gap-1.5 text-xs 2xl:text-sm font-bold transition-colors whitespace-nowrap shrink-0',
                   isTransparent
                     ? 'text-white hover:text-[#9cbf8c]'
                     : 'text-[#3C3C3B] hover:text-[#345030]'
