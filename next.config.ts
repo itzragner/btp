@@ -3,7 +3,11 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // La compilation se fait sur le VPS de production : on économise la mémoire. Le typage est
+  // vérifié avant de pousser (npx tsc --noEmit).
+  typescript: { ignoreBuildErrors: true },
   experimental: {
+    webpackMemoryOptimizations: true,
     serverActions: {
       // 1 Mo par défaut : trop peu pour un CV PDF. 5 Mo max côté formulaire (MAX_RESUME_SIZE_MB)
       // + marge pour les en-têtes multipart et les autres champs.
