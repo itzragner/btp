@@ -7,6 +7,8 @@ import { quoteFormSchema, type QuoteFormData } from '@/lib/validation/devis'
 // import { isRateLimited } from '@/lib/rate-limit' // Ré-activer avec le rate limiting ci-dessous.
 import { sendEmail } from '@/lib/email/resend'
 import { getGicNotificationEmailTemplate, getClientConfirmationEmailTemplate } from '@/lib/email/templates'
+import { getOrganization } from '@/lib/seo/organization'
+import { notificationRecipient } from '@/lib/email/recipient'
 
 type LeadSource = 'website_form' | 'chatbot'
 
@@ -87,7 +89,8 @@ async function createLeadInternal(formData: QuoteFormData, source: LeadSource) {
       sourceLabel: source === 'chatbot' ? 'du chatbot du site' : 'du formulaire du site web',
     })
 
-    const adminEmail = process.env.EMAIL_TO_NOTIFICATION || 'leads@gic-consulting.fr'
+    const company = await getOrganization()
+    const adminEmail = notificationRecipient(company)
     await sendEmail({
       to: adminEmail,
       subject: `Nouveau devis (${data.projectType === 'renovation' ? 'Rénovation' : 'VRD'}) - ${data.name} - ${data.location}`,
@@ -95,14 +98,14 @@ async function createLeadInternal(formData: QuoteFormData, source: LeadSource) {
     })
 
     // B. Confirmation to Client
-    const confirmationHtml = getClientConfirmationEmailTemplate({
+    const confirmationHtml = getClientConfirmationEmailTemplate({ company, 
       name: data.name,
       projectType: data.projectType,
     })
 
     await sendEmail({
       to: data.email,
-      subject: `Votre demande de devis GIC BTP - ${data.projectType === 'renovation' ? 'Rénovation Intérieure' : 'Aménagements Extérieurs'}`,
+      subject: `Votre demande de devis ${company.brandName} - ${data.projectType === 'renovation' ? 'Rénovation Intérieure' : 'Aménagements Extérieurs'}`,
       html: confirmationHtml,
     })
 

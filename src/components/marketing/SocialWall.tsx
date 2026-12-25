@@ -13,26 +13,34 @@ interface SocialWallProps {
   fallbackImages?: SocialWallImage[]
 }
 
+/** « https://www.youtube.com/@compte » ou « .../compte/ » → « @compte ». */
+function handleFromUrl(url: string): string {
+  const last = url.split('?')[0].split('/').filter(Boolean).pop() ?? ''
+  return last ? `@${last.replace(/^@/, '')}` : ''
+}
+
 export default async function SocialWall({ fallbackImages = [] }: SocialWallProps) {
   const organization = await getOrganization()
 
   // Présentation par défaut des réseaux connus ; les liens eux-mêmes (plateformes, URLs, ordre)
   // viennent de /admin → Coordonnées de l'entreprise → Réseaux sociaux.
-  const CHANNEL_PRESETS: Partial<Record<SocialPlatform, { handle: string; description: string; image: string; alt: string }>> = {
+  const CHANNEL_PRESETS: Partial<Record<SocialPlatform, { description: string; image: string; alt: string }>> = {
     instagram: {
-      handle: '@gic_btp',
       description: 'Reels, stories et coulisses des chantiers',
       image: '/images/renovation-interieure.jpg',
       alt: "Rénovation d'intérieur GIC Constructions",
     },
     facebook: {
-      handle: 'GIC Constructions',
       description: 'Actualités, livraisons et avis clients',
       image: '/images/amenagement-exterieur-vrd.jpg',
       alt: 'Aménagement extérieur et VRD GIC',
     },
+    youtube: {
+      description: 'Vidéos de nos chantiers et réalisations',
+      image: '/images/amenagement-exterieur-vrd.jpg',
+      alt: 'Vidéos de chantiers',
+    },
     pinterest: {
-      handle: '@gicbtp',
       description: 'Inspirations, matériaux et moodboards',
       image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&auto=format&fit=crop',
       alt: 'Inspirations architecturales et tendances',
@@ -44,12 +52,12 @@ export default async function SocialWall({ fallbackImages = [] }: SocialWallProp
     const name = SOCIAL_LABELS[link.platform] || 'Réseau social'
     return {
       name,
-      handle: preset?.handle ?? '',
-      description: preset?.description ?? `Suivez GIC sur ${name}`,
+      handle: handleFromUrl(link.url),
+      description: preset?.description ?? `Suivez ${organization.brandName} sur ${name}`,
       href: link.url,
       Icon: SOCIAL_ICONS[link.platform] || SOCIAL_ICONS.other,
       image: fallbackImages[i]?.url || preset?.image || '/images/ile-de-france-paris.jpg',
-      alt: fallbackImages[i]?.alt || preset?.alt || `GIC sur ${name}`,
+      alt: fallbackImages[i]?.alt || preset?.alt || `${organization.brandName} sur ${name}`,
     }
   })
 
@@ -80,13 +88,13 @@ export default async function SocialWall({ fallbackImages = [] }: SocialWallProp
               src={`https://snapwidget.com/embed/${widgetId}`}
               className="w-full"
               style={{ border: 'none', overflow: 'hidden', minHeight: 480 }}
-              title="Flux Instagram GIC BTP"
+              title={`Flux Instagram ${organization.brandName}`}
               loading="lazy"
             />
           </div>
         ) : (
           /* 3 Clean Immersive Channel Cards */
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          <div className={`grid grid-cols-1 gap-6 mx-auto ${channels.length === 2 ? 'md:grid-cols-2 max-w-3xl' : 'md:grid-cols-3 max-w-5xl'}`}>
             {channels.map(({ name, handle, description, href, Icon, image, alt }, i) => (
               <a
                 key={i}

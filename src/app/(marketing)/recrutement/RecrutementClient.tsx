@@ -34,6 +34,7 @@ import {
 import PageHero from '@/components/marketing/PageHero'
 import Breadcrumbs from '@/components/seo/Breadcrumbs'
 import { VISUALS } from '@/lib/visuals'
+import { useCompany } from '@/lib/company-context'
 
 export interface JobOffer {
   id: string
@@ -47,6 +48,7 @@ export interface JobOffer {
 }
 
 export default function RecrutementClient({ jobOffers }: { jobOffers: JobOffer[] }) {
+  const { legalName, telephone } = useCompany()
   const [activeTab, setActiveTab] = useState<'societes' | 'personnel'>('societes')
   const [companySubmitted, setCompanySubmitted] = useState(false)
   const [candidateSubmitted, setCandidateSubmitted] = useState(false)
@@ -242,7 +244,7 @@ export default function RecrutementClient({ jobOffers }: { jobOffers: JobOffer[]
                 </div>
                 <h3 className="text-lg font-bold text-slate-900">Conformité & Habilitations</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Personnel formé aux normes de sécurité en vigueur, disposant des habilitations requis (CACES, AIPR, Électrique) et assurance décennale.
+                  Personnel formé aux normes de sécurité en vigueur, disposant des habilitations requises (CACES, AIPR, Électrique) et assurance décennale.
                 </p>
               </div>
             </div>
@@ -397,7 +399,7 @@ export default function RecrutementClient({ jobOffers }: { jobOffers: JobOffer[]
                         className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#345030] focus:ring-[#345030]"
                       />
                       <label htmlFor="company-gdprConsent" className="text-xs text-slate-500 leading-normal cursor-pointer">
-                        En cochant cette case, j&apos;accepte que Gestion Immobilière Consulting (GIC) traite ces coordonnées dans le but strict d&apos;étudier cette demande de renfort. Ces données ne seront jamais transmises à des tiers.
+                        En cochant cette case, j&apos;accepte que {legalName} traite ces coordonnées dans le but strict d&apos;étudier cette demande de renfort. Ces données ne seront jamais transmises à des tiers.
                       </label>
                     </div>
                     {companyErrors.gdprConsent && (
@@ -650,7 +652,7 @@ export default function RecrutementClient({ jobOffers }: { jobOffers: JobOffer[]
                         className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#345030] focus:ring-[#345030]"
                       />
                       <label htmlFor="candidate-gdprConsent" className="text-xs text-slate-500 leading-normal cursor-pointer">
-                        En cochant cette case, j&apos;accepte que Gestion Immobilière Consulting (GIC) traite ces données (et le CV joint le cas échéant) dans le but strict d&apos;étudier cette candidature. Ces données ne seront jamais transmises à des tiers.
+                        En cochant cette case, j&apos;accepte que {legalName} traite ces données (et le CV joint le cas échéant) dans le but strict d&apos;étudier cette candidature. Ces données ne seront jamais transmises à des tiers.
                       </label>
                     </div>
                     {candidateErrors.gdprConsent && (
@@ -681,13 +683,15 @@ export default function RecrutementClient({ jobOffers }: { jobOffers: JobOffer[]
             Notre service des ressources humaines et nos conducteurs de travaux restent joignables par téléphone pour répondre à vos demandes spécifiques.
           </p>
           <div className="pt-2 flex justify-center gap-4">
-            <a
-              href="tel:0184252069"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-[#3C3C3B] font-bold hover:bg-slate-100 transition-colors text-sm shadow-md"
-            >
-              <span>Contacter le Service RH</span>
-              <ArrowRight className="h-4 w-4 text-[#345030]" />
-            </a>
+            {telephone && (
+              <a
+                href={`tel:${telephone}`}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-[#3C3C3B] font-bold hover:bg-slate-100 transition-colors text-sm shadow-md"
+              >
+                <span>Contacter le Service RH</span>
+                <ArrowRight className="h-4 w-4 text-[#345030]" />
+              </a>
+            )}
           </div>
         </div>
       </section>

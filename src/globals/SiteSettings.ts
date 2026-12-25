@@ -1,16 +1,9 @@
 import type { GlobalConfig } from 'payload'
 
 /**
- * Coordonnées de l'entreprise, éditables depuis /admin (Globals → Coordonnées de l'entreprise).
- * Remplace les valeurs {{À VALIDER CLIENT}} qui étaient en dur dans le code — les defaultValue
- * ci-dessous reprennent exactement les placeholders actuels, donc rien ne change tant que
- * personne n'a encore modifié ces champs dans l'admin.
- *
- * legalForm/foundingYear/siret/rcs/capitalSocial/hosting ont été ajoutés pour compléter les
- * Mentions Légales (/mentions-legales, voir src/app/(marketing)/mentions-legales/page.tsx) : les
- * champs marqués "{{À VALIDER CLIENT}}" sont des identifiants officiels (SIRET, n° RCS, capital
- * social, adresse/téléphone de l'hébergeur) qu'il n'est pas possible de deviner — le client doit
- * les renseigner ici lui-même pour que la page reflète des informations légales exactes.
+ * Coordonnées et informations légales de l'entreprise, éditables depuis /admin
+ * (Globals → Coordonnées de l'entreprise). Aucune valeur réelle n'est écrite dans le code : un
+ * champ laissé vide est simplement masqué sur le site.
  */
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -24,20 +17,17 @@ export const SiteSettings: GlobalConfig = {
       name: 'legalName',
       type: 'text',
       required: true,
-      defaultValue: 'Gestion Immobilière Consulting (GIC)',
     },
     {
       name: 'brandName',
       type: 'text',
       required: true,
-      defaultValue: 'GIC BTP',
     },
     {
       name: 'legalForm',
       type: 'text',
       required: true,
       label: 'Forme juridique',
-      defaultValue: 'SAS (Société par Actions Simplifiée)',
       admin: { description: "Ex : SAS, SARL, EURL... Affiché dans les Mentions Légales." },
     },
     {
@@ -45,14 +35,12 @@ export const SiteSettings: GlobalConfig = {
       type: 'number',
       required: true,
       label: 'Année de création',
-      defaultValue: 2019,
     },
     {
       name: 'siret',
       type: 'text',
       required: true,
       label: 'Numéro SIRET',
-      defaultValue: '000 000 000 00000 {{À VALIDER CLIENT}}',
       admin: { description: 'Obligatoire pour les Mentions Légales (article 6 LCEN).' },
     },
     {
@@ -66,14 +54,12 @@ export const SiteSettings: GlobalConfig = {
           type: 'text',
           required: true,
           label: "Numéro d'immatriculation",
-          defaultValue: '{{À VALIDER CLIENT}}',
         },
         {
           name: 'city',
           type: 'text',
           required: true,
           label: 'Ville du greffe',
-          defaultValue: 'Paris {{À VALIDER CLIENT}}',
         },
       ],
     },
@@ -82,23 +68,61 @@ export const SiteSettings: GlobalConfig = {
       type: 'text',
       required: true,
       label: 'Capital social',
-      defaultValue: '{{À VALIDER CLIENT}} €',
       admin: { description: 'Ex : 10 000 €.' },
+    },
+    {
+      name: 'vatNumber',
+      type: 'text',
+      label: 'TVA intracommunautaire',
+    },
+    {
+      name: 'apeCode',
+      type: 'text',
+      label: 'Code APE',
+    },
+    {
+      name: 'activityStart',
+      type: 'text',
+      label: "Début d'activité",
+      admin: { description: 'Ex : novembre 2019' },
+    },
+    {
+      name: 'publicationDirector',
+      type: 'text',
+      label: 'Directeur de la publication',
+    },
+    {
+      name: 'insurance',
+      type: 'group',
+      label: 'Assurance décennale et RC professionnelle',
+      fields: [
+        { name: 'insurer', type: 'text', label: 'Assureur' },
+        { name: 'policyNumber', type: 'text', label: 'Numéro de police' },
+      ],
     },
     {
       name: 'telephone',
       type: 'text',
       required: true,
-      defaultValue: '+33100000000',
       admin: {
-        description: 'Format international, ex: +33100000000 (utilisé pour les liens tel:).',
+        description: 'Format international, ex: +33612345678 (utilisé pour les liens tel:).',
       },
+    },
+    {
+      name: 'whatsapp',
+      type: 'text',
+      label: 'WhatsApp',
+      admin: { description: 'Format international, ex: +33612345678. Vide = lien masqué.' },
+    },
+    {
+      name: 'serviceArea',
+      type: 'text',
+      label: "Zone d'intervention",
     },
     {
       name: 'email',
       type: 'email',
       required: true,
-      defaultValue: 'contact@gic-consulting.fr',
     },
     {
       name: 'address',
@@ -108,19 +132,16 @@ export const SiteSettings: GlobalConfig = {
           name: 'street',
           type: 'text',
           required: true,
-          defaultValue: "123 Rue de l'Entreprise {{À VALIDER CLIENT}}",
         },
         {
           name: 'postalCode',
           type: 'text',
           required: true,
-          defaultValue: '75000 {{À VALIDER CLIENT}}',
         },
         {
           name: 'city',
           type: 'text',
           required: true,
-          defaultValue: 'Paris',
         },
         {
           name: 'country',
@@ -139,30 +160,23 @@ export const SiteSettings: GlobalConfig = {
         {
           name: 'providerName',
           type: 'text',
-          required: true,
           label: "Nom de l'hébergeur",
-          defaultValue: 'Hostinger International Ltd.',
         },
         {
           name: 'providerAddress',
           type: 'text',
-          required: true,
           label: "Adresse de l'hébergeur",
-          defaultValue: '{{À VALIDER CLIENT}}',
           admin: { description: 'Adresse complète du siège de l\'hébergeur, ex : 61 Lordou Vironos Street, 6023 Larnaca, Chypre.' },
         },
         {
           name: 'providerPhone',
           type: 'text',
-          required: true,
           label: "Téléphone de l'hébergeur",
-          defaultValue: '{{À VALIDER CLIENT}}',
         },
         {
           name: 'deploymentTool',
           type: 'text',
           label: 'Outil de déploiement (optionnel)',
-          defaultValue: 'Coolify (Open Source)',
           admin: { description: "Information technique complémentaire, non exigée par la loi." },
         },
       ],
@@ -197,11 +211,6 @@ export const SiteSettings: GlobalConfig = {
           type: 'text',
           required: true,
         },
-      ],
-      defaultValue: [
-        { platform: 'instagram', url: 'https://www.instagram.com/gic_btp/' },
-        { platform: 'facebook', url: 'https://www.facebook.com/gicbtp/' },
-        { platform: 'pinterest', url: 'https://www.pinterest.com/gicbtp/' },
       ],
     },
     {
@@ -242,6 +251,28 @@ export const SiteSettings: GlobalConfig = {
           note: 'Fermé le week-end et jours fériés.',
         },
       ],
+    },
+    {
+      name: 'activities',
+      type: 'array',
+      label: 'Activités (pied de page)',
+      labels: { singular: 'Activité', plural: 'Activités' },
+      fields: [
+        { name: 'label', type: 'text', required: true },
+        {
+          name: 'href',
+          type: 'text',
+          required: true,
+          admin: { description: 'Page liée, ex : /renovation-interieure' },
+        },
+      ],
+    },
+    {
+      name: 'shopEnabled',
+      type: 'checkbox',
+      label: 'Afficher la boutique et le panier',
+      defaultValue: false,
+      admin: { description: "À cocher seulement quand de vrais produits sont publiés." },
     },
   ],
 }

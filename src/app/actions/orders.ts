@@ -9,6 +9,8 @@ import { sendEmail } from '@/lib/email/resend'
 import { getOrderNotificationEmailTemplate, getOrderConfirmationEmailTemplate } from '@/lib/email/templates'
 import { calculateShippingCost } from '@/lib/shop/shipping'
 import { fallbackProducts } from '@/lib/shop/fallback-products'
+import { getOrganization, formatPhoneDisplay } from '@/lib/seo/organization'
+import { notificationRecipient } from '@/lib/email/recipient'
 
 interface ResolvedItem {
   product: number
@@ -48,6 +50,11 @@ export async function createOrderAction(input: CheckoutRequestData) {
   }
   const data = validation.data
 
+  const { shopEnabled, telephone } = await getOrganization()
+  if (!shopEnabled) {
+    return { success: false, error: 'La boutique est momentanément indisponible.' }
+  }
+
   try {
     const payload = await getPayload({ config: configPromise })
 
@@ -69,7 +76,7 @@ export async function createOrderAction(input: CheckoutRequestData) {
         return {
           success: false,
           error: isDemoProduct
-            ? "Ce produit est un exemple de démonstration et n'est pas encore en vente. Merci de nous contacter directement au 01 00 00 00 00."
+            ? `Ce produit est un exemple de démonstration et n'est pas encore en vente. Merci de nous contacter directement au ${formatPhoneDisplay(telephone)}.`
             : "Un produit de votre panier n'est plus disponible.",
         }
       }
@@ -170,14 +177,15 @@ export async function createOrderAction(input: CheckoutRequestData) {
       total,
       shippingAddress: data.customer.shippingAddress,
     })
-    const adminEmail = process.env.EMAIL_TO_NOTIFICATION || 'leads@gic-consulting.fr'
+    const company = await getOrganization()
+    const adminEmail = notificationRecipient(company)
     await sendEmail({
       to: adminEmail,
       subject: `Nouvelle commande boutique ${orderNumber}`,
       html: notificationHtml,
     })
 
-    const confirmationHtml = getOrderConfirmationEmailTemplate({
+    const confirmationHtml = getOrderConfirmationEmailTemplate({ company, 
       orderNumber,
       customerName: data.customer.name,
       items: resolvedItems,
@@ -187,7 +195,7 @@ export async function createOrderAction(input: CheckoutRequestData) {
     })
     await sendEmail({
       to: data.customer.email,
-      subject: `Confirmation de votre commande GIC ${orderNumber}`,
+      subject: `Confirmation de votre commande ${company.brandName} ${orderNumber}`,
       html: confirmationHtml,
     })
 

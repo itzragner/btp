@@ -2,13 +2,17 @@ import PageHero from '@/components/marketing/PageHero'
 import Breadcrumbs from '@/components/seo/Breadcrumbs'
 import { VISUALS } from '@/lib/visuals'
 import type { Metadata } from 'next'
+import { getOrganization } from '@/lib/seo/organization'
 
 export const metadata: Metadata = {
   title: 'Politique de Confidentialité — GIC Constructions',
   description: 'Consultez notre charte de protection des données personnelles et d\'utilisation des cookies (RGPD).',
 }
 
-export default function PolitiqueConfidentialitePage() {
+export const revalidate = 60
+
+export default async function PolitiqueConfidentialitePage() {
+  const { legalName, email } = await getOrganization()
   return (
     <div className="flex flex-col w-full bg-white text-[#3C3C3B]">
       <PageHero
@@ -24,7 +28,7 @@ export default function PolitiqueConfidentialitePage() {
       <section className="py-16 sm:py-24 bg-white">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10 text-sm leading-relaxed text-slate-700">
           <p className="text-base text-slate-600">
-            Chez Gestion Immobilière Consulting (GIC), nous accordons une importance primordiale à la protection de vos données personnelles et à votre vie privée. La présente politique décrit comment nous collectons, traitons et conservons vos informations lorsque vous utilisez notre site internet.
+            Chez {legalName}, nous accordons une importance primordiale à la protection de vos données personnelles et à votre vie privée. La présente politique décrit comment nous collectons, traitons et conservons vos informations lorsque vous utilisez notre site internet.
           </p>
 
           <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
@@ -82,7 +86,7 @@ export default function PolitiqueConfidentialitePage() {
               Conformément à la réglementation européenne sur la protection des données (RGPD), vous disposez d&apos;un droit d&apos;accès, de rectification, de portabilité et de suppression de vos données personnelles.
             </p>
             <p>
-              Pour exercer vos droits, contactez-nous par email : <strong>contact@gic-consulting.fr</strong>.
+              Pour exercer vos droits, contactez-nous par email : <strong>{email}</strong>.
             </p>
           </div>
 

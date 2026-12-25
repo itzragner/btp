@@ -14,12 +14,15 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { ShieldAlert, CheckCircle2 } from 'lucide-react'
+import { useCompany } from '@/lib/company-context'
+import { formatPhoneDisplay } from '@/lib/seo/site-info'
 
 interface DevisFormProps {
   defaultPole?: 'renovation' | 'vrd'
 }
 
 export default function DevisForm({ defaultPole }: DevisFormProps) {
+  const { legalName, telephone } = useCompany()
   const [isPending, setIsPending] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
 
@@ -269,7 +272,7 @@ export default function DevisForm({ defaultPole }: DevisFormProps) {
                 htmlFor="gdprConsent"
                 className="text-xs text-muted-foreground font-normal leading-normal cursor-pointer"
               >
-                En cochant cette case, j'accepte que Gestion Immobilière Consulting (GIC) traite mes coordonnées dans le but strict d'établir mon devis commercial. Mes données ne seront jamais transmises à des tiers.
+                En cochant cette case, j'accepte que {legalName} traite mes coordonnées dans le but strict d'établir mon devis commercial. Mes données ne seront jamais transmises à des tiers.
               </Label>
               {errors.gdprConsent && (
                 <p className="text-xs text-destructive">{errors.gdprConsent.message}</p>
@@ -286,9 +289,11 @@ export default function DevisForm({ defaultPole }: DevisFormProps) {
             {isPending ? 'Enregistrement en cours...' : 'Envoyer ma demande de devis'}
           </Button>
 
-          <p className="text-center text-xs text-muted-foreground mt-4">
-            Pour toute assistance ou question technique, vous pouvez nous appeler directement au <a href="tel:+33100000000" className="underline font-bold text-secondary hover:text-primary">01 00 00 00 00</a>.
-          </p>
+          {telephone && (
+            <p className="text-center text-xs text-muted-foreground mt-4">
+              Pour toute assistance ou question technique, vous pouvez nous appeler directement au <a href={`tel:${telephone}`} className="underline font-bold text-secondary hover:text-primary">{formatPhoneDisplay(telephone)}</a>.
+            </p>
+          )}
         </form>
       </CardContent>
     </Card>

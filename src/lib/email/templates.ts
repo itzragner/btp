@@ -1,3 +1,15 @@
+/** Identité de l'entreprise reprise dans les e-mails clients (issue de /admin). */
+interface EmailCompany {
+  legalName: string
+  email: string
+}
+
+function signature({ legalName, email }: EmailCompany): string {
+  const style = 'margin: 0; font-size: 0.9em; color: #666;'
+  return `<p style="${style}">${legalName}</p>
+      <p style="${style}"><a href="mailto:${email}" style="color: #ea580c;">${email}</a></p>`
+}
+
 interface GicNotificationParams {
   name: string
   email: string
@@ -157,6 +169,7 @@ export function getOrderNotificationEmailTemplate(params: OrderNotificationParam
 }
 
 interface OrderConfirmationParams {
+  company: EmailCompany
   orderNumber: string
   customerName: string
   items: OrderItemParams[]
@@ -169,7 +182,7 @@ export function getOrderConfirmationEmailTemplate(params: OrderConfirmationParam
   return `
     <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
       <div style="text-align: center; margin-bottom: 20px;">
-        <h2 style="color: #ea580c; margin: 0;">GESTION IMMOBILIÈRE CONSULTING</h2>
+        <h2 style="color: #ea580c; margin: 0;">${params.company.legalName.toUpperCase()}</h2>
         <p style="color: #666; font-size: 0.9em; margin: 5px 0 0 0;">Votre partenaire BTP & Aménagements depuis 2019</p>
       </div>
 
@@ -199,8 +212,7 @@ export function getOrderConfirmationEmailTemplate(params: OrderConfirmationParam
 
       <br />
       <p style="margin: 0; font-weight: bold;">L'équipe GIC</p>
-      <p style="margin: 0; font-size: 0.9em; color: #666;">Gestion Immobilière Consulting</p>
-      <p style="margin: 0; font-size: 0.9em; color: #666;"><a href="mailto:contact@gic-consulting.fr" style="color: #ea580c;">contact@gic-consulting.fr</a></p>
+      ${signature(params.company)}
     </div>
   `
 }
@@ -334,6 +346,7 @@ export function getJobApplicationNotificationTemplate(params: JobApplicationNoti
 }
 
 interface ClientConfirmationParams {
+  company: EmailCompany
   name: string
   projectType: string
 }
@@ -344,7 +357,7 @@ export function getClientConfirmationEmailTemplate(params: ClientConfirmationPar
   return `
     <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
       <div style="text-align: center; margin-bottom: 20px;">
-        <h2 style="color: #ea580c; margin: 0;">GESTION IMMOBILIÈRE CONSULTING</h2>
+        <h2 style="color: #ea580c; margin: 0;">${params.company.legalName.toUpperCase()}</h2>
         <p style="color: #666; font-size: 0.9em; margin: 5px 0 0 0;">Votre partenaire BTP & Aménagements depuis 2019</p>
       </div>
       
@@ -359,17 +372,16 @@ export function getClientConfirmationEmailTemplate(params: ClientConfirmationPar
 
       <br />
       <p style="margin: 0; font-weight: bold;">L'équipe GIC</p>
-      <p style="margin: 0; font-size: 0.9em; color: #666;">Gestion Immobilière Consulting</p>
-      <p style="margin: 0; font-size: 0.9em; color: #666;"><a href="mailto:contact@gic-consulting.fr" style="color: #ea580c;">contact@gic-consulting.fr</a></p>
+      ${signature(params.company)}
     </div>
   `
 }
 
-export function getCompanyRequestConfirmationTemplate(params: { contactName: string }): string {
+export function getCompanyRequestConfirmationTemplate(params: { contactName: string; company: EmailCompany }): string {
   return `
     <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
       <div style="text-align: center; margin-bottom: 20px;">
-        <h2 style="color: #ea580c; margin: 0;">GESTION IMMOBILIÈRE CONSULTING</h2>
+        <h2 style="color: #ea580c; margin: 0;">${params.company.legalName.toUpperCase()}</h2>
         <p style="color: #666; font-size: 0.9em; margin: 5px 0 0 0;">Votre partenaire BTP & Aménagements depuis 2019</p>
       </div>
 
@@ -382,17 +394,16 @@ export function getCompanyRequestConfirmationTemplate(params: { contactName: str
 
       <br />
       <p style="margin: 0; font-weight: bold;">L'équipe GIC</p>
-      <p style="margin: 0; font-size: 0.9em; color: #666;">Gestion Immobilière Consulting</p>
-      <p style="margin: 0; font-size: 0.9em; color: #666;"><a href="mailto:contact@gic-consulting.fr" style="color: #ea580c;">contact@gic-consulting.fr</a></p>
+      ${signature(params.company)}
     </div>
   `
 }
 
-export function getJobApplicationConfirmationTemplate(params: { fullName: string }): string {
+export function getJobApplicationConfirmationTemplate(params: { fullName: string; company: EmailCompany }): string {
   return `
     <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
       <div style="text-align: center; margin-bottom: 20px;">
-        <h2 style="color: #ea580c; margin: 0;">GESTION IMMOBILIÈRE CONSULTING</h2>
+        <h2 style="color: #ea580c; margin: 0;">${params.company.legalName.toUpperCase()}</h2>
         <p style="color: #666; font-size: 0.9em; margin: 5px 0 0 0;">Votre partenaire BTP & Aménagements depuis 2019</p>
       </div>
 
@@ -405,8 +416,7 @@ export function getJobApplicationConfirmationTemplate(params: { fullName: string
 
       <br />
       <p style="margin: 0; font-weight: bold;">L'équipe GIC</p>
-      <p style="margin: 0; font-size: 0.9em; color: #666;">Gestion Immobilière Consulting</p>
-      <p style="margin: 0; font-size: 0.9em; color: #666;"><a href="mailto:contact@gic-consulting.fr" style="color: #ea580c;">contact@gic-consulting.fr</a></p>
+      ${signature(params.company)}
     </div>
   `
 }
@@ -441,11 +451,11 @@ export function getChatbotMessageNotificationTemplate(params: { question: string
   `
 }
 
-export function getChatbotMessageConfirmationTemplate(): string {
+export function getChatbotMessageConfirmationTemplate(params: { company: EmailCompany }): string {
   return `
     <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
       <div style="text-align: center; margin-bottom: 20px;">
-        <h2 style="color: #ea580c; margin: 0;">GESTION IMMOBILIÈRE CONSULTING</h2>
+        <h2 style="color: #ea580c; margin: 0;">${params.company.legalName.toUpperCase()}</h2>
         <p style="color: #666; font-size: 0.9em; margin: 5px 0 0 0;">Votre partenaire BTP & Aménagements depuis 2019</p>
       </div>
 
@@ -458,8 +468,7 @@ export function getChatbotMessageConfirmationTemplate(): string {
 
       <br />
       <p style="margin: 0; font-weight: bold;">L'équipe GIC</p>
-      <p style="margin: 0; font-size: 0.9em; color: #666;">Gestion Immobilière Consulting</p>
-      <p style="margin: 0; font-size: 0.9em; color: #666;"><a href="mailto:contact@gic-consulting.fr" style="color: #ea580c;">contact@gic-consulting.fr</a></p>
+      ${signature(params.company)}
     </div>
   `
 }

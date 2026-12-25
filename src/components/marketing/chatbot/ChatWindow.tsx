@@ -8,6 +8,7 @@ import { FreeTextInput } from './FreeTextInput'
 import { SummaryStep } from './SummaryStep'
 import { SubmitStep } from './SubmitStep'
 import type { UseChatConversation } from '@/lib/chatbot/useChatConversation'
+import { useCompany } from '@/lib/company-context'
 
 interface ChatWindowProps {
   chat: UseChatConversation
@@ -16,6 +17,7 @@ interface ChatWindowProps {
 }
 
 export function ChatWindow({ chat, onClose, raised }: ChatWindowProps) {
+  const { brandName } = useCompany()
   const { state, currentNode, choose, submitText, skipText, goto, reset, submitLead, submitCustomQuestion } = chat
 
   return (
@@ -29,7 +31,7 @@ export function ChatWindow({ chat, onClose, raised }: ChatWindowProps) {
     >
       <div className="flex items-center justify-between rounded-t-2xl bg-primary text-primary-foreground px-4 py-3.5">
         <div>
-          <p className="text-sm font-bold font-heading">Assistant GIC BTP</p>
+          <p className="text-sm font-bold font-heading">Assistant {brandName}</p>
           <p className="text-[11px] text-primary-foreground/80">Réponse généralement immédiate</p>
         </div>
         <button

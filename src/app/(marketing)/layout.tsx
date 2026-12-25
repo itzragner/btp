@@ -12,6 +12,7 @@ import { CartProvider } from '@/lib/cart/CartContext'
 import { getOrganization } from '@/lib/seo/organization'
 import { getChatbotContent } from '@/lib/chatbot/getChatbotContent'
 import { Toaster } from 'sonner'
+import { CompanyProvider } from '@/lib/company-context'
 
 const montserratHeading = Montserrat({
   variable: '--font-heading',
@@ -32,9 +33,12 @@ const montserratBody = Montserrat({
 // build n'était pas déclenché manuellement. Même valeur que page.tsx (accueil).
 export const revalidate = 60
 
-export const metadata: Metadata = {
-  title: 'GIC Constructions - Bâtiment Travaux Public',
-  description: 'Gestion Immobilière Consulting (GIC) - Experts en rénovation intérieure, travaux publics et aménagements VRD.',
+export async function generateMetadata(): Promise<Metadata> {
+  const { legalName, brandName } = await getOrganization()
+  return {
+    title: `${brandName} - Bâtiment Travaux Publics`,
+    description: `${legalName} - Experts en rénovation intérieure, aménagements extérieurs, travaux publics et VRD.`,
+  }
 }
 
 export default async function MarketingLayout({
@@ -50,19 +54,27 @@ export default async function MarketingLayout({
       className={`${montserratHeading.variable} ${montserratBody.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground overflow-x-clip">
+        <CompanyProvider
+          value={{
+            legalName: organization.legalName,
+            brandName: organization.brandName,
+            telephone: organization.telephone,
+            email: organization.email,
+            shopEnabled: organization.shopEnabled,
+          }}
+        >
         <CartProvider>
-          <Header telephone={organization.telephone} />
+          <Header />
           <main className="grow overflow-x-clip">{children}</main>
           <Footer />
           <CookieBanner />
           <ChatWidget
-            telephone={organization.telephone}
-            email={organization.email}
             openingHours={organization.openingHoursRows}
             content={chatbotContent}
           />
           <Toaster position="top-right" richColors />
         </CartProvider>
+        </CompanyProvider>
       </body>
     </html>
   )

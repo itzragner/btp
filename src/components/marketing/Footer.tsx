@@ -1,24 +1,16 @@
 import Link from 'next/link'
-import { getOrganization, formatPhoneDisplay } from '@/lib/seo/organization'
+import { getOrganization, formatPhoneDisplay, whatsappUrl } from '@/lib/seo/organization'
 import { SOCIAL_ICONS, SOCIAL_LABELS, LinkIcon } from '@/components/icons/SocialIcons'
 
 export default async function Footer() {
   const organization = await getOrganization()
   const currentYear = new Date().getFullYear()
 
-  const expertises = [
-    { name: 'Rénovation Intérieure', href: '/renovation-interieure' },
-    { name: 'Gros Œuvre & Maçonnerie', href: '/renovation-interieure#gros-oeuvre' },
-    { name: 'VRD & Terrassement', href: '/vrd-amenagements-exterieurs#vrd' },
-    { name: 'Voiries & Enrobés', href: '/vrd-amenagements-exterieurs#voiries' },
-    { name: 'Aménagements Paysagers', href: '/vrd-amenagements-exterieurs#paysager' },
-  ]
-
   const entreprise = [
     { name: 'Accueil', href: '/' },
     { name: 'Nos Réalisations', href: '/realisations' },
     { name: 'Recrutement', href: '/recrutement' },
-    { name: 'Boutique Matériaux', href: '/boutique' },
+    ...(organization.shopEnabled ? [{ name: 'Boutique Matériaux', href: '/boutique' }] : []),
     { name: 'Demande de Devis', href: '/devis' },
     { name: 'À Propos', href: '/a-propos' },
   ]
@@ -35,12 +27,12 @@ export default async function Footer() {
             <Link href="/" className="inline-block">
               <img
                 src="/logo-negative.png"
-                alt="GIC CONSTRUCTIONS - Bâtiment Travaux Public"
-                className="h-14 sm:h-16 w-auto object-contain"
+                alt="GIC CONSTRUCTIONS - Bâtiment Travaux Publics"
+                className="h-20 sm:h-24 w-auto object-contain"
               />
             </Link>
             <p className="text-sm text-slate-300 leading-relaxed max-w-sm font-medium">
-              GIC — Construire, rénover et aménager les espaces de demain. Expertise BTP, voirie et aménagement en Île-de-France depuis 2019.
+              {organization.brandName} — Construire, rénover et aménager les espaces de demain. Expertise BTP, voirie et aménagement en Île-de-France depuis 2019.
             </p>
             <div className="flex items-center gap-4 pt-2">
               {organization.socialLinks.map((link, i) => {
@@ -51,7 +43,7 @@ export default async function Footer() {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`GIC sur ${SOCIAL_LABELS[link.platform] || 'un réseau social'}`}
+                    aria-label={`${organization.brandName} sur ${SOCIAL_LABELS[link.platform] || 'un réseau social'}`}
                     className="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-[#345030] hover:border-[#719363] transition-all"
                   >
                     <Icon className="h-4 w-4" />
@@ -67,13 +59,13 @@ export default async function Footer() {
               Nos Expertises
             </h3>
             <ul className="space-y-3 text-sm">
-              {expertises.map((item) => (
-                <li key={item.name}>
+              {organization.activities.map((item) => (
+                <li key={item.label}>
                   <Link
                     href={item.href}
                     className="text-slate-300 hover:text-[#9cbf8c] transition-colors"
                   >
-                    {item.name}
+                    {item.label}
                   </Link>
                 </li>
               ))}
@@ -105,29 +97,54 @@ export default async function Footer() {
               Contact & Informations
             </h3>
             <div className="space-y-3 text-sm text-slate-300">
-              <p>
-                <strong className="text-white block font-semibold">Siège social :</strong>
-                {organization.address.streetAddress}<br />
-                {organization.address.postalCode} {organization.address.addressLocality}
-              </p>
-              <p>
-                <strong className="text-white block font-semibold">Téléphone :</strong>
-                <a
-                  href={`tel:${organization.telephone}`}
-                  className="text-[#9cbf8c] font-bold hover:underline"
-                >
-                  {formatPhoneDisplay(organization.telephone)}
-                </a>
-              </p>
-              <p>
-                <strong className="text-white block font-semibold">Email :</strong>
-                <a
-                  href={`mailto:${organization.email}`}
-                  className="hover:text-white transition-colors"
-                >
-                  {organization.email}
-                </a>
-              </p>
+              {organization.address.streetAddress && (
+                <p>
+                  <strong className="text-white block font-semibold">Siège social :</strong>
+                  {organization.address.streetAddress}<br />
+                  {organization.address.postalCode} {organization.address.addressLocality}
+                </p>
+              )}
+              {organization.serviceArea && (
+                <p>
+                  <strong className="text-white block font-semibold">Zone d&apos;intervention :</strong>
+                  {organization.serviceArea}
+                </p>
+              )}
+              {organization.telephone && (
+                <p>
+                  <strong className="text-white block font-semibold">Téléphone :</strong>
+                  <a
+                    href={`tel:${organization.telephone}`}
+                    className="text-[#9cbf8c] font-bold hover:underline"
+                  >
+                    {formatPhoneDisplay(organization.telephone)}
+                  </a>
+                </p>
+              )}
+              {organization.whatsapp && (
+                <p>
+                  <strong className="text-white block font-semibold">WhatsApp :</strong>
+                  <a
+                    href={whatsappUrl(organization.whatsapp)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors"
+                  >
+                    {formatPhoneDisplay(organization.whatsapp)}
+                  </a>
+                </p>
+              )}
+              {organization.email && (
+                <p>
+                  <strong className="text-white block font-semibold">Email :</strong>
+                  <a
+                    href={`mailto:${organization.email}`}
+                    className="hover:text-white transition-colors"
+                  >
+                    {organization.email}
+                  </a>
+                </p>
+              )}
               <div className="pt-2 text-xs text-slate-400 space-y-1">
                 {organization.openingHoursRows.map((row, i) => (
                   <p key={i}>
@@ -143,7 +160,7 @@ export default async function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>&copy; {currentYear} Gestion Immobilière Consulting (GIC). Tous droits réservés.</p>
+          <p>&copy; {currentYear} {organization.legalName}. Tous droits réservés.</p>
           <div className="flex items-center gap-6">
             <Link
               href="/mentions-legales"

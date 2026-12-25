@@ -105,7 +105,7 @@ function buildQuoteFormData(answers: CollectedAnswers): QuoteFormData {
   return {
     projectType: answers.projectType ?? 'renovation',
     clientType: answers.clientType ?? 'particulier',
-    description: descriptionParts.length > 0 ? descriptionParts.join('\n\n') : 'Demande transmise via le chatbot du site GIC BTP.',
+    description: descriptionParts.length > 0 ? descriptionParts.join('\n\n') : 'Demande transmise via le chatbot du site.',
     approximateSurface: answers.approximateSurface ? Number(answers.approximateSurface) : undefined,
     location: answers.location ?? '',
     desiredDeadline: answers.desiredDeadline ?? 'medium',

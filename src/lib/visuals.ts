@@ -86,7 +86,7 @@ export const VISUALS = {
       },
       {
         title: 'Second œuvre & Fluides',
-        description: 'Électricité aux normes NFC 15-100, plomberie sanitaire encastrée, réseaux de chauffage et ventilation.',
+        description: 'Électricité aux normes NF C 15-100, plomberie sanitaire encastrée, réseaux de chauffage et ventilation.',
         image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=1200&auto=format&fit=crop',
       },
       {

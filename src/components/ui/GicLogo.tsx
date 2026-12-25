@@ -63,7 +63,7 @@ export default function GicLogo({
   variant = 'vertical',
   negative = false,
   className = 'h-14 w-auto object-contain',
-  alt = 'GIC CONSTRUCTIONS - BATIMENT TRAVAUX PUBLIC',
+  alt = 'GIC CONSTRUCTIONS - BATIMENT TRAVAUX PUBLICS',
   ...props
 }: GicLogoProps) {
   if (variant === 'brandmark') {

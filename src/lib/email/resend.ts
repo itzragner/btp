@@ -24,6 +24,13 @@ export async function sendEmail({ to, subject, html }: EmailOptions) {
       html,
     })
 
+    // Resend ne lève pas d'exception quand il refuse un envoi (domaine non vérifié...) : sans ce
+    // contrôle, l'échec passerait inaperçu.
+    if (data.error) {
+      console.error('Resend refused the email:', data.error)
+      return { success: false, error: data.error }
+    }
+
     return { success: true, data }
   } catch (error) {
     console.error('Failed to send email via Resend:', error)
