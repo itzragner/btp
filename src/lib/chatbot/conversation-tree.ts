@@ -38,6 +38,8 @@ export interface CollectedAnswers {
 }
 
 export interface ContactInfo {
+  legalName: string
+  brandName: string
   telephone: string
   email: string
   /** Horaires déjà mis en forme (voir formatOpeningHours), issus de /admin → Coordonnées. */
@@ -159,7 +161,7 @@ export const STATIC_NODES: Record<ChatNodeId, ChatNode> = {
     id: 'welcome',
     kind: 'choice',
     botText:
-      "Bonjour \u{1F44B} Je suis l'assistant virtuel GIC BTP. Je peux répondre à vos questions, vous présenter nos services, ou vous aider à obtenir un devis en quelques clics. Que souhaitez-vous faire ?",
+      "Bonjour \u{1F44B} Je suis l'assistant virtuel {{marque}}. Je peux répondre à vos questions, vous présenter nos services, ou vous aider à obtenir un devis en quelques clics. Que souhaitez-vous faire ?",
     choices: [
       { label: '❓ Poser une question', next: 'faq_root' },
       { label: '🏗️ Découvrir nos services', next: 'services_root' },
@@ -347,7 +349,7 @@ export const STATIC_NODES: Record<ChatNodeId, ChatNode> = {
     id: 'contact_gdpr',
     kind: 'choice',
     botText:
-      "Dernière étape : j'accepte que Gestion Immobilière Consulting (GIC) traite mes coordonnées dans le but strict d'établir mon devis commercial. Mes données ne seront jamais transmises à des tiers.",
+      "Dernière étape : j'accepte que {{raisonSociale}} traite mes coordonnées dans le but strict d'établir mon devis commercial. Mes données ne seront jamais transmises à des tiers.",
     choices: [
       { label: "✅ J'accepte", next: 'summary', collect: { gdprConsent: true } },
       { label: '❌ Je refuse', next: 'gdpr_declined' },
@@ -448,6 +450,8 @@ export function buildChatTree(content: ChatbotContentData): Record<ChatNodeId, C
 export function resolveBotText(node: ChatNode, answers: CollectedAnswers, contact: ContactInfo): string {
   const raw = typeof node.botText === 'function' ? node.botText(answers) : node.botText
   return raw
+    .replace('{{marque}}', contact.brandName)
+    .replace('{{raisonSociale}}', contact.legalName)
     .replace('{{telephone}}', contact.telephone)
     .replace('{{email}}', contact.email)
     .replace('{{horaires}}', contact.openingHours)

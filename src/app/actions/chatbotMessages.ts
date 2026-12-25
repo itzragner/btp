@@ -5,6 +5,8 @@ import configPromise from '@payload-config'
 import { chatbotMessageSchema, type ChatbotMessageFormData } from '@/lib/validation/chatbotMessage'
 import { sendEmail } from '@/lib/email/resend'
 import { getChatbotMessageNotificationTemplate, getChatbotMessageConfirmationTemplate } from '@/lib/email/templates'
+import { getOrganization } from '@/lib/seo/organization'
+import { notificationRecipient } from '@/lib/email/recipient'
 
 /**
  * Question libre posée via le chatbot (option "💬 Poser une question personnalisée") quand aucune
@@ -37,7 +39,8 @@ export async function submitChatbotMessageAction(formData: ChatbotMessageFormDat
       context: { skipMarkAsRead: true },
     })
 
-    const adminEmail = process.env.EMAIL_TO_NOTIFICATION || 'leads@gic-consulting.fr'
+    const company = await getOrganization()
+    const adminEmail = notificationRecipient(company)
     await sendEmail({
       to: adminEmail,
       subject: `Nouvelle question via le chatbot - ${data.email}`,
@@ -46,8 +49,8 @@ export async function submitChatbotMessageAction(formData: ChatbotMessageFormDat
 
     await sendEmail({
       to: data.email,
-      subject: 'Votre question - GIC BTP',
-      html: getChatbotMessageConfirmationTemplate(),
+      subject: `Votre question - ${company.brandName}`,
+      html: getChatbotMessageConfirmationTemplate({ company }),
     })
 
     return { success: true }

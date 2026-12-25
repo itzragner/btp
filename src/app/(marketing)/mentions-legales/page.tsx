@@ -4,9 +4,12 @@ import { VISUALS } from '@/lib/visuals'
 import { getOrganization, formatPhoneDisplay } from '@/lib/seo/organization'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = {
-  title: 'Mentions Légales — GIC Constructions',
-  description: 'Consultez les informations légales et juridiques de Gestion Immobilière Consulting (GIC).',
+export async function generateMetadata(): Promise<Metadata> {
+  const { legalName, brandName } = await getOrganization()
+  return {
+    title: `Mentions Légales — ${brandName}`,
+    description: `Consultez les informations légales et juridiques de ${legalName}.`,
+  }
 }
 
 // Cette page lit les Coordonnées de l'entreprise (Payload global "site-settings") via
@@ -17,6 +20,37 @@ export const revalidate = 60
 
 export default async function MentionsLegalesPage() {
   const organization = await getOrganization()
+  const { address, rcs, insurance, hosting, telephone } = organization
+  const headOffice = [address.streetAddress, `${address.postalCode} ${address.addressLocality}`.trim()]
+    .filter(Boolean)
+    .join(', ')
+
+  // Une ligne dont la valeur est vide (non renseignée dans /admin) n'est pas affichée.
+  const editorLines: Array<[string, string]> = [
+    ['Nom commercial', organization.brandName],
+    ['Raison sociale', organization.legalName],
+    ['Forme juridique', organization.legalForm],
+    ['Capital social', organization.capitalSocial],
+    ['SIREN / RCS', rcs.number && `${rcs.number} R.C.S. ${rcs.city}`],
+    ['SIRET', organization.siret],
+    ['TVA intracommunautaire', organization.vatNumber],
+    ['Code APE', organization.apeCode],
+    ['Siège social', headOffice],
+    ['Téléphone', telephone && formatPhoneDisplay(telephone)],
+    ['Email', organization.email],
+    ['Directeur de la publication', organization.publicationDirector],
+    ['Début d’activité', organization.activityStart],
+    [
+      'Assurance décennale et RC professionnelle',
+      insurance.insurer && [insurance.insurer, insurance.policyNumber && `police n° ${insurance.policyNumber}`].filter(Boolean).join(', '),
+    ],
+  ]
+  const hostingLines: Array<[string, string]> = [
+    ['Hébergeur', hosting.providerName],
+    ['Adresse', hosting.providerAddress],
+    ['Téléphone', hosting.providerPhone],
+    ['Gestion du déploiement', hosting.deploymentTool],
+  ]
 
   return (
     <div className="flex flex-col w-full bg-white text-[#3C3C3B]">
@@ -38,15 +72,11 @@ export default async function MentionsLegalesPage() {
               En vertu de l&apos;article 6 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l&apos;économie numérique, il est précisé aux utilisateurs du site l&apos;identité des différents intervenants dans le cadre de sa réalisation et de son suivi :
             </p>
             <div className="pt-2 space-y-1 font-medium text-[#3C3C3B]">
-              <p><strong>Éditeur :</strong> {organization.legalName} ({organization.brandName})</p>
-              <p><strong>Forme juridique :</strong> {organization.legalForm}, fondée en {organization.foundingYear}</p>
-              <p><strong>Siège social :</strong> {organization.address.streetAddress}, {organization.address.postalCode} {organization.address.addressLocality}</p>
-              <p><strong>SIRET :</strong> {organization.siret}</p>
-              <p><strong>RCS :</strong> {organization.rcs.city} {organization.rcs.number}</p>
-              <p><strong>Capital social :</strong> {organization.capitalSocial}</p>
-              <p><strong>Téléphone :</strong> {formatPhoneDisplay(organization.telephone)}</p>
-              <p><strong>Email :</strong> {organization.email}</p>
-              <p><strong>Directeur de la publication :</strong> Le Directeur Général de {organization.brandName} — {organization.email}</p>
+              {editorLines.map(([label, value]) =>
+                value ? (
+                  <p key={label}><strong>{label} :</strong> {value}</p>
+                ) : null
+              )}
             </div>
           </div>
 
@@ -56,12 +86,11 @@ export default async function MentionsLegalesPage() {
               Le site est hébergé de manière autonome dans un conteneur sur un serveur privé virtuel (VPS) sécurisé fourni par :
             </p>
             <div className="pt-1 space-y-1 text-slate-800 font-medium">
-              <p><strong>Hébergeur :</strong> {organization.hosting.providerName}</p>
-              <p><strong>Adresse :</strong> {organization.hosting.providerAddress}</p>
-              <p><strong>Téléphone :</strong> {organization.hosting.providerPhone}</p>
-              {organization.hosting.deploymentTool ? (
-                <p><strong>Gestion du déploiement :</strong> {organization.hosting.deploymentTool}</p>
-              ) : null}
+              {hostingLines.map(([label, value]) =>
+                value ? (
+                  <p key={label}><strong>{label} :</strong> {value}</p>
+                ) : null
+              )}
             </div>
           </div>
 

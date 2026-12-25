@@ -37,7 +37,7 @@ export default async function RenovationInterieurePage() {
     {
       icon: Zap,
       title: 'Électricité & Fluides',
-      description: 'Mise aux normes NFC 15-100, câblage réseaux, plomberie encastrée et systèmes de chauffage / VMC.',
+      description: 'Mise aux normes NF C 15-100, câblage réseaux, plomberie encastrée et systèmes de chauffage / VMC.',
     },
     {
       icon: ShieldAlert,

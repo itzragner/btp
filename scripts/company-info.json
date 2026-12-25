@@ -1,0 +1,30 @@
+{
+  "brandName": "GIC Constructions",
+  "legalName": "Gestion Immobilière & Consulting",
+  "telephone": "+33616400525",
+  "whatsapp": "+33616400525",
+  "email": "support@gicbtp.com",
+  "address": { "street": "81 avenue Pasteur", "postalCode": "91330", "city": "Yerres", "country": "FR" },
+  "serviceArea": "Essonne et Île-de-France",
+  "socialLinks": [
+    { "platform": "instagram", "url": "https://www.instagram.com/gic.constructions/" },
+    { "platform": "youtube", "url": "https://www.youtube.com/@gic.constructions" }
+  ],
+  "legalForm": "SASU (société par actions simplifiée à associé unique)",
+  "capitalSocial": "1 200 €",
+  "rcs": { "number": "880 578 547", "city": "Evry" },
+  "siret": "880 578 547 00015",
+  "vatNumber": "FR17 880578547",
+  "apeCode": "4399C",
+  "publicationDirector": "Antonio Rocha, Président",
+  "activityStart": "novembre 2019",
+  "foundingYear": 2019,
+  "insurance": { "insurer": "MAAF Assurances", "policyNumber": "191042561" },
+  "hosting": { "providerName": "Hostinger International Ltd.", "providerAddress": "61 Lordou Vironos Street, 6023 Larnaca, Chypre", "providerPhone": "" },
+  "activities": [
+    { "label": "Rénovation intérieure", "href": "/renovation-interieure" },
+    { "label": "Aménagements extérieurs", "href": "/vrd-amenagements-exterieurs" },
+    { "label": "Travaux publics et VRD", "href": "/vrd-amenagements-exterieurs#vrd" }
+  ],
+  "shopEnabled": false
+}

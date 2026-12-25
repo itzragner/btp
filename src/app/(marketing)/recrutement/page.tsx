@@ -5,7 +5,7 @@ import RecrutementClient, { type JobOffer } from './RecrutementClient'
 
 export const metadata: Metadata = {
   title: 'Recrutement & Solutions de Personnel BTP | GIC Constructions',
-  description: 'Rejoignez les équipes GIC BTP ou formulez une demande de renfort de personnel qualifié pour vos chantiers. Solutions sur-mesure pour entreprises et candidats.',
+  description: 'Rejoignez les équipes GIC ou formulez une demande de renfort de personnel qualifié pour vos chantiers. Solutions sur-mesure pour entreprises et candidats.',
   keywords: [
     'recrutement btp',
     'emploi maçon vrd',

@@ -19,6 +19,8 @@ import {
   getJobApplicationNotificationTemplate,
   getJobApplicationConfirmationTemplate,
 } from '@/lib/email/templates'
+import { getOrganization } from '@/lib/seo/organization'
+import { notificationRecipient } from '@/lib/email/recipient'
 
 // Rate limiting désactivé temporairement à la demande du client (2026-09-23) — décommenter pour
 // réactiver (ici et les deux appels à checkRateLimit() ci-dessous).
@@ -66,7 +68,8 @@ export async function submitCompanyRequestAction(formData: CompanyRequestFormDat
       context: { skipMarkAsRead: true },
     })
 
-    const adminEmail = process.env.EMAIL_TO_NOTIFICATION || 'leads@gic-consulting.fr'
+    const company = await getOrganization()
+    const adminEmail = notificationRecipient(company)
     await sendEmail({
       to: adminEmail,
       subject: `Nouvelle demande de renfort - ${data.companyName}`,
@@ -75,8 +78,8 @@ export async function submitCompanyRequestAction(formData: CompanyRequestFormDat
 
     await sendEmail({
       to: data.email,
-      subject: 'Votre demande de renfort GIC BTP',
-      html: getCompanyRequestConfirmationTemplate({ contactName: data.contactName }),
+      subject: `Votre demande de renfort ${company.brandName}`,
+      html: getCompanyRequestConfirmationTemplate({ company, contactName: data.contactName }),
     })
 
     return { success: true }
@@ -173,7 +176,8 @@ export async function submitJobApplicationAction(rawFormData: FormData) {
 
     await payload.create(createArgs)
 
-    const adminEmail = process.env.EMAIL_TO_NOTIFICATION || 'leads@gic-consulting.fr'
+    const company = await getOrganization()
+    const adminEmail = notificationRecipient(company)
     await sendEmail({
       to: adminEmail,
       subject: `Nouvelle candidature - ${data.fullName}`,
@@ -190,8 +194,8 @@ export async function submitJobApplicationAction(rawFormData: FormData) {
 
     await sendEmail({
       to: data.email,
-      subject: 'Votre candidature GIC BTP',
-      html: getJobApplicationConfirmationTemplate({ fullName: data.fullName }),
+      subject: `Votre candidature ${company.brandName}`,
+      html: getJobApplicationConfirmationTemplate({ company, fullName: data.fullName }),
     })
 
     return { success: true }

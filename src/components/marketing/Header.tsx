@@ -8,12 +8,10 @@ import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { formatPhoneDisplay } from '@/lib/seo/site-info'
 import { useCart } from '@/lib/cart/CartContext'
+import { useCompany } from '@/lib/company-context'
 
-interface HeaderProps {
-  telephone: string
-}
-
-export default function Header({ telephone }: HeaderProps) {
+export default function Header() {
+  const { telephone, shopEnabled } = useCompany()
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const pathname = usePathname()
@@ -48,7 +46,7 @@ export default function Header({ telephone }: HeaderProps) {
     { name: 'Aménagements Extérieurs', href: '/vrd-amenagements-exterieurs' },
     { name: 'Réalisations', href: '/realisations' },
     { name: 'Recrutement', href: '/recrutement' },
-    { name: 'Boutique', href: '/boutique' },
+    ...(shopEnabled ? [{ name: 'Boutique', href: '/boutique' }] : []),
     { name: 'À Propos', href: '/a-propos' },
   ]
 
@@ -100,8 +98,8 @@ export default function Header({ telephone }: HeaderProps) {
             >
               <img
                 src={isTransparent ? '/logo-negative.png' : '/logo.png'}
-                alt="GIC CONSTRUCTIONS - BATIMENT TRAVAUX PUBLIC"
-                className="h-10 sm:h-12 md:h-14 2xl:h-16 w-auto object-contain transition-all"
+                alt="GIC CONSTRUCTIONS - BATIMENT TRAVAUX PUBLICS"
+                className="h-12 sm:h-14 md:h-16 2xl:h-20 w-auto object-contain transition-all"
               />
             </Link>
 
@@ -140,40 +138,44 @@ export default function Header({ telephone }: HeaderProps) {
 
               <div className="h-5 w-px bg-current opacity-20 shrink-0 mx-0.5" />
 
-              <a
-                href={`tel:${telephone}`}
-                className={cn(
-                  'inline-flex items-center gap-1.5 text-xs 2xl:text-sm font-bold transition-colors whitespace-nowrap shrink-0',
-                  isTransparent
-                    ? 'text-white hover:text-[#9cbf8c]'
-                    : 'text-[#3C3C3B] hover:text-[#345030]'
-                )}
-              >
-                <Phone className="h-4 w-4 text-[#719363] shrink-0" />
-                <span className="whitespace-nowrap">{formatPhoneDisplay(telephone)}</span>
-              </a>
+              {telephone && (
+                <a
+                  href={`tel:${telephone}`}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 text-xs 2xl:text-sm font-bold transition-colors whitespace-nowrap shrink-0',
+                    isTransparent
+                      ? 'text-white hover:text-[#9cbf8c]'
+                      : 'text-[#3C3C3B] hover:text-[#345030]'
+                  )}
+                >
+                  <Phone className="h-4 w-4 text-[#719363] shrink-0" />
+                  <span className="whitespace-nowrap">{formatPhoneDisplay(telephone)}</span>
+                </a>
+              )}
 
-              <Link
-                href="/panier"
-                className={cn(
-                  'relative inline-flex items-center justify-center p-2 transition-colors rounded-xl',
-                  isTransparent
-                    ? isActive('/panier')
-                      ? 'text-white bg-white/20'
-                      : 'text-white hover:bg-white/10'
-                    : isActive('/panier')
-                      ? 'text-[#345030] bg-[#345030]/10 font-bold'
-                      : 'text-slate-700 hover:bg-slate-100'
-                )}
-                aria-label={`Panier (${itemCount} article${itemCount > 1 ? 's' : ''})`}
-              >
-                <ShoppingCart className="h-5 w-5" />
-                {itemCount > 0 && (
-                  <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#345030] px-1 text-[10px] font-bold text-white shadow">
-                    {itemCount}
-                  </span>
-                )}
-              </Link>
+              {shopEnabled && (
+                <Link
+                  href="/panier"
+                  className={cn(
+                    'relative inline-flex items-center justify-center p-2 transition-colors rounded-xl',
+                    isTransparent
+                      ? isActive('/panier')
+                        ? 'text-white bg-white/20'
+                        : 'text-white hover:bg-white/10'
+                      : isActive('/panier')
+                        ? 'text-[#345030] bg-[#345030]/10 font-bold'
+                        : 'text-slate-700 hover:bg-slate-100'
+                  )}
+                  aria-label={`Panier (${itemCount} article${itemCount > 1 ? 's' : ''})`}
+                >
+                  <ShoppingCart className="h-5 w-5" />
+                  {itemCount > 0 && (
+                    <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#345030] px-1 text-[10px] font-bold text-white shadow">
+                      {itemCount}
+                    </span>
+                  )}
+                </Link>
+              )}
 
               <Link
                 href="/devis"
@@ -188,27 +190,29 @@ export default function Header({ telephone }: HeaderProps) {
 
             {/* Mobile Menu Trigger Button */}
             <div className="xl:hidden flex h-full items-center gap-3 ml-auto">
-              <Link
-                href="/panier"
-                className={cn(
-                  'relative p-2 rounded-lg transition-colors',
-                  isTransparent
-                    ? isActive('/panier')
-                      ? 'text-white bg-white/20'
-                      : 'text-white'
-                    : isActive('/panier')
-                      ? 'text-[#345030] bg-[#345030]/10 font-bold'
-                      : 'text-[#3C3C3B]'
-                )}
-                aria-label="Panier"
-              >
-                <ShoppingCart className="h-6 w-6" />
-                {itemCount > 0 && (
-                  <span className="absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#345030] text-[10px] font-bold text-white">
-                    {itemCount}
-                  </span>
-                )}
-              </Link>
+              {shopEnabled && (
+                <Link
+                  href="/panier"
+                  className={cn(
+                    'relative p-2 rounded-lg transition-colors',
+                    isTransparent
+                      ? isActive('/panier')
+                        ? 'text-white bg-white/20'
+                        : 'text-white'
+                      : isActive('/panier')
+                        ? 'text-[#345030] bg-[#345030]/10 font-bold'
+                        : 'text-[#3C3C3B]'
+                  )}
+                  aria-label="Panier"
+                >
+                  <ShoppingCart className="h-6 w-6" />
+                  {itemCount > 0 && (
+                    <span className="absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#345030] text-[10px] font-bold text-white">
+                      {itemCount}
+                    </span>
+                  )}
+                </Link>
+              )}
 
               <button
                 type="button"
@@ -272,13 +276,15 @@ export default function Header({ telephone }: HeaderProps) {
           </div>
 
           <div className="border-t border-white/10 pt-6 space-y-4">
-            <a
-              href={`tel:${telephone}`}
-              className="flex items-center gap-3 text-lg font-bold text-white hover:text-[#9cbf8c]"
-            >
-              <Phone className="h-5 w-5 text-[#9cbf8c]" />
-              {formatPhoneDisplay(telephone)}
-            </a>
+            {telephone && (
+              <a
+                href={`tel:${telephone}`}
+                className="flex items-center gap-3 text-lg font-bold text-white hover:text-[#9cbf8c]"
+              >
+                <Phone className="h-5 w-5 text-[#9cbf8c]" />
+                {formatPhoneDisplay(telephone)}
+              </a>
+            )}
 
             <Link
               href="/devis"

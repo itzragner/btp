@@ -10,7 +10,7 @@ import Reveal from '@/components/marketing/Reveal'
 import Breadcrumbs from '@/components/seo/Breadcrumbs'
 import JsonLd from '@/components/seo/JsonLd'
 import { VISUALS } from '@/lib/visuals'
-import { getOrganization, formatPhoneDisplay } from '@/lib/seo/organization'
+import { getOrganization, formatPhoneDisplay, whatsappUrl } from '@/lib/seo/organization'
 import {
   Award,
   UserCheck,
@@ -23,14 +23,17 @@ import {
   MapPin,
   Clock,
   FileCheck,
+  MessageCircle,
 } from 'lucide-react'
 import type { Metadata } from 'next'
 import type { Partner } from '@/payload-types'
 
-export const metadata: Metadata = {
-  title: 'À Propos de GIC — Bâtir avec exigence depuis 2019',
-  description:
-    'Gestion Immobilière Consulting (GIC) : entreprise de BTP, rénovation et travaux publics en Île-de-France. Découvrez notre histoire, nos expertises et contactez nos équipes.',
+export async function generateMetadata(): Promise<Metadata> {
+  const { legalName } = await getOrganization()
+  return {
+    title: 'À Propos de GIC — Bâtir avec exigence depuis 2019',
+    description: `${legalName} : entreprise de BTP, rénovation et travaux publics en Île-de-France. Découvrez notre histoire, nos expertises et contactez nos équipes.`,
+  }
 }
 
 const TIMELINE_EVENTS = [
@@ -38,7 +41,7 @@ const TIMELINE_EVENTS = [
     year: '2019',
     title: 'Création de GIC',
     description:
-      'Fondation de Gestion Immobilière Consulting avec la volonté d’allier exigence technique et accompagnement personnalisé.',
+      'Fondation de GIC avec la volonté d’allier exigence technique et accompagnement personnalisé.',
   },
   {
     year: '2021',
@@ -109,7 +112,7 @@ export default async function AProposPage() {
     'Voiries & Réseaux Divers (VRD)',
     'Terrassement de plateformes & viabilisation',
     'Aménagements urbains, minéraux & paysagers',
-    'Électricité aux normes NFC 15-100 & plomberie',
+    'Électricité aux normes NF C 15-100 & plomberie',
     'Revêtements de sols nobles, parquets & faïences',
     'Isolation thermique par l’intérieur (ITI)',
   ]
@@ -140,7 +143,9 @@ export default async function AProposPage() {
   const localBusinessJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'HomeAndConstructionBusiness',
-    name: organization.legalName,
+    name: organization.brandName,
+    legalName: organization.legalName,
+    areaServed: organization.serviceArea,
     '@id': `${organization.url}/#organization`,
     url: organization.url,
     telephone: organization.telephone,
@@ -220,6 +225,25 @@ export default async function AProposPage() {
                     </div>
                   </div>
 
+                  {organization.whatsapp && (
+                    <div className="flex items-start gap-4">
+                      <div className="h-10 w-10 rounded-xl bg-[#345030]/10 text-[#345030] flex items-center justify-center shrink-0">
+                        <MessageCircle className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500 uppercase font-bold tracking-wider">WhatsApp</p>
+                        <a
+                          href={whatsappUrl(organization.whatsapp)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-base font-bold text-[#345030] hover:underline transition-colors mt-0.5 block"
+                        >
+                          {formatPhoneDisplay(organization.whatsapp)}
+                        </a>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="flex items-start gap-4">
                     <div className="h-10 w-10 rounded-xl bg-[#345030]/10 text-[#345030] flex items-center justify-center shrink-0">
                       <Mail className="h-5 w-5" />
@@ -245,6 +269,9 @@ export default async function AProposPage() {
                         {organization.address.streetAddress}<br />
                         {organization.address.postalCode} {organization.address.addressLocality}
                       </p>
+                      {organization.serviceArea && (
+                        <p className="text-xs text-slate-500 mt-1">Zone d&apos;intervention : {organization.serviceArea}</p>
+                      )}
                     </div>
                   </div>
                 </div>

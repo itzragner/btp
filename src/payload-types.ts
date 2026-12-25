@@ -1079,10 +1079,26 @@ export interface SiteSetting {
    * Ex : 10 000 €.
    */
   capitalSocial: string;
+  vatNumber?: string | null;
+  apeCode?: string | null;
   /**
-   * Format international, ex: +33100000000 (utilisé pour les liens tel:).
+   * Ex : novembre 2019
+   */
+  activityStart?: string | null;
+  publicationDirector?: string | null;
+  insurance?: {
+    insurer?: string | null;
+    policyNumber?: string | null;
+  };
+  /**
+   * Format international, ex: +33612345678 (utilisé pour les liens tel:).
    */
   telephone: string;
+  /**
+   * Format international, ex: +33612345678. Vide = lien masqué.
+   */
+  whatsapp?: string | null;
+  serviceArea?: string | null;
   email: string;
   address: {
     street: string;
@@ -1093,13 +1109,13 @@ export interface SiteSetting {
   /**
    * Affiché dans les Mentions Légales (article 6 LCEN : identité de l'hébergeur).
    */
-  hosting: {
-    providerName: string;
+  hosting?: {
+    providerName?: string | null;
     /**
      * Adresse complète du siège de l'hébergeur, ex : 61 Lordou Vironos Street, 6023 Larnaca, Chypre.
      */
-    providerAddress: string;
-    providerPhone: string;
+    providerAddress?: string | null;
+    providerPhone?: string | null;
     /**
      * Information technique complémentaire, non exigée par la loi.
      */
@@ -1135,6 +1151,20 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  activities?:
+    | {
+        label: string;
+        /**
+         * Page liée, ex : /renovation-interieure
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * À cocher seulement quand de vrais produits sont publiés.
+   */
+  shopEnabled?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1181,7 +1211,19 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         city?: T;
       };
   capitalSocial?: T;
+  vatNumber?: T;
+  apeCode?: T;
+  activityStart?: T;
+  publicationDirector?: T;
+  insurance?:
+    | T
+    | {
+        insurer?: T;
+        policyNumber?: T;
+      };
   telephone?: T;
+  whatsapp?: T;
+  serviceArea?: T;
   email?: T;
   address?:
     | T
@@ -1214,6 +1256,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         note?: T;
         id?: T;
       };
+  activities?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  shopEnabled?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

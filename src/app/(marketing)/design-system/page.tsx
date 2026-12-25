@@ -23,7 +23,7 @@ export default function DesignSystemPage() {
     { label: 'H2 (Montserrat SemiBold)', class: 'text-h2', sample: 'Nos Domaines d\'Expertise BTP' },
     { label: 'H3 (Montserrat SemiBold)', class: 'text-h3', sample: 'Aménagements Paysagers & VRD' },
     { label: 'Body (Montserrat Regular)', class: 'text-body', sample: 'Pour la typographie d\'accompagnement, la police Montserrat assure une lecture claire et une parfaite cohérence visuelle sur tous les supports.' },
-    { label: 'Caption (Montserrat Caption)', class: 'text-caption', sample: 'BATIMENT TRAVAUX PUBLIC — Charte Graphique 2026' },
+    { label: 'Caption (Montserrat Caption)', class: 'text-caption', sample: 'BATIMENT TRAVAUX PUBLICS — Charte Graphique 2026' },
   ]
 
   return (
